@@ -1,3 +1,32 @@
+# Local dependencies and test output
 node_modules/
-.env
+coverage/
 *.log
+.nyc_output/
+
+# Secrets and local overrides
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local databases, dumps and backup archives
+data/db/
+dump/
+backups/
+*.bson
+*.archive
+*.dump
+*.bak
+*.gz
+*.zip
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

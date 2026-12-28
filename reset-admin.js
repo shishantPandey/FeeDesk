@@ -3,6 +3,7 @@ import { createInterface } from 'node:readline/promises';
 import { Writable } from 'node:stream';
 import { randomBytes, scrypt } from 'node:crypto';
 import { promisify } from 'node:util';
+import { passwordPolicy } from './password-policy.js';
 import { MongoClient } from 'mongodb';
 
 async function reset() {
@@ -39,13 +40,22 @@ async function reset() {
       'Type RESET to change the password for ' + account.username + ' in ' + db.databaseName + ': ',
     );
     if (answer !== 'RESET') return;
-    const value = await password('New password (10–128 characters): ');
-    if (value.length < 10 || value.length > 128 || value !== (await password('Confirm new password: ')))
-      throw Error('Passwords must match and have 10–128 characters.');
+    const value = await password('New password (' + passwordPolicy.admin + '–128 characters): ');
+    if (
+      value.trim().length < passwordPolicy.admin ||
+      value.length > 128 ||
+      value !== (await password('Confirm new password: '))
+    )
+      throw Error('Passwords must match and have ' + passwordPolicy.admin + '–128 characters.');
     const salt = randomBytes(16).toString('hex');
     const passwordHash = (await promisify(scrypt)(value, salt, 64)).toString('hex');
     await db.collection('sessions').deleteMany({});
-    await db.collection('admins').updateOne({ _id: 'admin' }, { $set: { salt, passwordHash } });
+    await db
+      .collection('admins')
+      .updateOne(
+        { _id: 'admin' },
+        { $set: { salt, passwordHash, version: randomBytes(16).toString('hex') } },
+      );
     console.log('Password updated. Restart FeeDesk and sign in.');
   } finally {
     terminal.close();

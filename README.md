@@ -15,6 +15,10 @@ The default MongoDB server is `mongodb://127.0.0.1:27017`. The database name is 
 
 On phones the bottom bar opens Overview, Fees and Students when permitted. Use **More** for Batches, Teachers, Reports, Settings and Sign out. Tap the refresh icon beside the date to reload.
 
+## Branding
+
+Only the administrator can change the name, subtitle or logo in Settings. For a clear logo, use a 512 × 512 px transparent PNG with a small margin. PNG, JPEG and WebP are supported up to 5 MB and 16 megapixels. The browser fits the whole image onto a transparent 192 × 192 canvas. The server accepts the canvas pixels and generates a lossless WebP. The original file and its metadata stay out of the database. At startup, incompatible saved logos fall back to the site initial until an administrator selects a replacement.
+
 ## Data storage
 
 Each student document holds the period ledger, payment splits, corrections, refunds, waivers and batch transfers. A single version-checked write updates all affected periods together on standalone MongoDB. Retry identifiers prevent a repeated submission from posting twice. If the network drops, retry the same form with unchanged details or check the student's history before starting a new payment.
@@ -61,7 +65,7 @@ The server saves the signed-in account ID, username and display name with each n
 
 ## Teacher access
 
-Under Teachers, choose Add teacher or Edit access. Subject, phone number and email are optional. Existing records need a username and password before first login. Usernames are case-insensitive and unique across accounts. Teacher passwords require at least five characters. Prefer longer, unique passwords. Admin passwords require ten characters. Everyone can change their own password in Settings using the current password.
+Under Teachers, choose Add teacher or Edit access. Subject, phone number and email are optional. Existing records need a username and password before first login. Usernames are case-insensitive and unique across accounts. The default minimum is five characters for teachers and ten for administrators. Use longer, unique passwords. Everyone can change their own password in Settings using the current password.
 
 New accounts start without permissions. Only the administrator can assign permissions, disable accounts, reset teacher passwords, edit teacher profiles or change branding. Delegated teacher creation gives the new account no permissions. Fee actions include individual student records and payment history. The totals permission also enables the full fee list and reports. Someone with access to individual histories can still calculate totals manually. Student admission and editing include custom monthly rates.
 
@@ -70,6 +74,15 @@ New accounts start without permissions. Only the administrator can assign permis
 Sessions expire after 12 hours. Sign out on shared devices. To recover the administrator password, stop the server and run `npm run reset-admin` locally. Check the displayed database and username before typing `RESET`. Enter the new password twice. This signs out all sessions and keeps institute records. Protect access to the local terminal, database and `.env` file.
 
 The default host is loopback only. Keep MongoDB private. For an HTTPS deployment configure private database credentials, `NODE_ENV=production` and an appropriate `HOST`. A new production database needs a private `SETUP_TOKEN` of at least 32 characters. Production mode does not display this value. Set `TRUST_PROXY=1` only for a verified single trusted reverse proxy. Production session cookies require HTTPS.
+
+## Production checklist
+
+- Install a supported Node.js release and run `npm ci --omit=dev` on the target system. Include optional dependencies for the platform-specific Sharp image encoder. Use `npm start` with a single running app instance. The Windows launcher and test suite are optional on the server.
+- Configure HTTPS, `NODE_ENV=production`, the private MongoDB credentials and a separate production database. Set `MIN_PASSWORD_LENGTH=15` for password-only sign-in. This increases the minimum for new and changed passwords, including resets. Rotate existing short passwords before going live. The setting does not retroactively replace passwords.
+- Keep the setup token private and remove it from the host after the administrator is created. Keep secrets, database dumps and backups outside the repository and the public directory.
+- Allow a 200 KiB JSON request for the authenticated settings route. Other JSON routes allow 64 KiB. Keep the site and API on the same origin. Configure static asset compression at the host if available. Avoid caching API responses.
+- Use `GET /healthz` for process liveness. It does not test the database. Enable encrypted backups at the database host and verify that a restore works.
+- Before release, run `npm audit --omit=dev` and `npm test`. Review tracked files for private values before pushing.
 
 ## Tests
 

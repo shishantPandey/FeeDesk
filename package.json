@@ -2,18 +2,21 @@
   "name": "feedesk",
   "version": "1.0.0",
   "private": true,
-  "description": "Simple admin-only coaching fee manager using MongoDB",
+  "description": "Coaching fee manager with student ledgers, staff permissions and payment reports",
   "type": "module",
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
     "reset-admin": "node --env-file-if-exists=.env reset-admin.js",
     "test": "node --test"
   },
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "express": "^5.1.0",
     "express-rate-limit": "^7.5.0",
     "helmet": "^8.1.0",
-    "mongodb": "^6.17.0"
+    "mongodb": "^7.10.1",
+    "sharp": "^0.35.6"
   }
 }

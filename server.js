@@ -1,4 +1,7 @@
 import express from 'express';
+import { makeLogo, loadStoredLogo, logoSize } from './logo.js';
+import { validateForm } from './forms.js';
+import { passwordPolicy } from './password-policy.js';
 import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
 import { MongoClient, ObjectId } from 'mongodb';
@@ -57,7 +60,8 @@ await Promise.all([
   batches.createIndex({ nameLower: 1 }, { unique: true }),
 ]);
 const setupToken = process.env.SETUP_TOKEN || randomBytes(24).toString('hex');
-const existing = await admin.findOne({ _id: 'admin' });
+const existing = await admin.findOne({ _id: 'admin' }, { projection: { 'settings.logo': 1 } });
+let publicLogo = await loadStoredLogo(existing?.settings?.logo);
 if (!existing) {
   if (production && (!process.env.SETUP_TOKEN || process.env.SETUP_TOKEN.length < 32)) {
     console.error(
@@ -74,12 +78,25 @@ if (!existing) {
 }
 const app = express();
 app.disable('x-powered-by');
+app.use((_req, res, next) => {
+  res.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
+app.set('query parser', 'simple');
+app.set('json escape', true);
 if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
 app.use(
   helmet({
+    frameguard: { action: 'deny' },
+    strictTransportSecurity: production ? undefined : false,
     contentSecurityPolicy: {
       directives: {
-        defaultSrc: ["'self'"],
+        defaultSrc: ["'none'"],
+        frameAncestors: ["'none'"],
+        baseUri: ["'none'"],
+        objectSrc: ["'none'"],
+        connectSrc: ["'self'"],
+        formAction: ["'self'"],
         scriptSrc: ["'self'"],
         styleSrc: ["'self'"],
         imgSrc: ["'self'", 'data:'],
@@ -88,18 +105,44 @@ app.use(
     },
   }),
 );
-app.use(express.json({ limit: '64kb' }));
 app.use('/api', (req, res, next) => {
   res.set('Cache-Control', 'no-store');
+  const site = req.get('Sec-Fetch-Site');
+  if (site && !['same-origin', 'none'].includes(site))
+    return fail(res, 403, 'Same-origin requests only.');
   if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.get('X-FeeDesk') !== '1')
-    return res.status(403).json({ error: 'Invalid request.' });
+    return fail(res, 403, 'Invalid request.');
   if (
-    ['POST', 'PATCH'].includes(req.method) &&
-    (!req.body || typeof req.body !== 'object' || Array.isArray(req.body))
+    Object.entries(req.query).some(
+      ([key, value]) =>
+        !/^[a-zA-Z][a-zA-Z0-9]*$/.test(key) ||
+        ['constructor', 'prototype'].includes(key) ||
+        typeof value !== 'string',
+    )
   )
-    return res.status(400).json({ error: 'A JSON form is required.' });
+    return fail(res, 400, 'Invalid search parameters.');
   next();
 });
+// Only authenticated admins need a body large enough for a logo canvas.
+// The queued handler checks their session again before writing.
+app.put(
+  '/api/settings',
+  rateLimit({
+    windowMs: 60000,
+    limit: 20,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    handler: (_req, res) => fail(res, 429, 'Too many settings updates. Try again in a minute.'),
+  }),
+  async (req, res, next) => {
+    const session = await sessionFor(req);
+    if (!session) return fail(res, 401, 'Please sign in.');
+    if (!session.isAdmin) return fail(res, 403, 'Administrator permission required.');
+    next();
+  },
+  express.json({ limit: '200kb', inflate: false }),
+);
+app.use('/api', express.json({ limit: '64kb', inflate: false }));
 const fail = (res, status, message) => res.status(status).json({ error: message });
 const hash = (x) => createHash('sha256').update(x).digest('hex');
 const safeEqual = (a, b) => timingSafeEqual(Buffer.from(hash(a)), Buffer.from(hash(b)));
@@ -139,7 +182,10 @@ async function sessionFor(req) {
   });
   if (!session?.accountId) return null;
   const isAdmin = session.accountId === 'admin';
-  const account = await (isAdmin ? admin : teachers).findOne({ _id: session.accountId });
+  const account = await (isAdmin ? admin : teachers).findOne(
+    { _id: session.accountId },
+    { projection: { 'settings.logo': 0 } },
+  );
   if (!account || account.enabled === false || (session.version ?? null) !== (account.version ?? null))
     return null;
   const rights = new Set(account.permissions || []);
@@ -193,7 +239,7 @@ const access = {
     ]),
   ),
 };
-async function credentials(password, min = 5) {
+async function credentials(password, min = passwordPolicy.teacher) {
   check(
     typeof password === 'string' && password.trim().length >= min && password.length <= 128,
     'Use a password of ' + min + '–128 characters.',
@@ -217,55 +263,54 @@ app.get('/api/auth', async (req, res) => {
   const session = await sessionFor(req);
   const authenticated = !!session;
   const account =
-    !authenticated && (await admin.findOne({ _id: 'admin' }, { projection: { settings: 1 } }));
-  const { siteName, subtitle, logo } = account?.settings || {};
+    !authenticated &&
+    (await admin.findOne(
+      { _id: 'admin' },
+      { projection: { 'settings.siteName': 1, 'settings.subtitle': 1 } },
+    ));
+  const { siteName, subtitle } = account?.settings || {};
   res.json({
     authenticated,
+    passwordPolicy,
     user: session?.user,
     setupRequired: !authenticated && !account,
-    branding: { siteName, subtitle, logo },
+    branding: { siteName, subtitle, logo: authenticated ? undefined : publicLogo },
   });
 });
 app.post('/api/setup', loginLimit, async (req, res) => {
+  validateForm('post /setup', req.body);
   if (await admin.findOne({ _id: 'admin' }))
     return fail(res, 403, 'Admin setup has already been completed.');
   const { username, password, token } = req.body;
   if (typeof token !== 'string' || !safeEqual(token, setupToken))
     return fail(res, 403, 'Incorrect private setup code.');
-  if (
-    typeof username !== 'string' ||
-    !/^[a-zA-Z0-9_.-]{3,40}$/.test(username) ||
-    typeof password !== 'string' ||
-    password.length < 10 ||
-    password.length > 128
-  )
-    return fail(res, 400, 'Use a username of 3–40 characters and a password of at least 10 characters.');
+  if (typeof username !== 'string' || !/^[a-zA-Z0-9_.-]{3,40}$/.test(username))
+    return fail(res, 400, 'Use 3–40 letters, digits, periods, underscores or hyphens for the username.');
   if (await teachers.findOne({ username: username.toLowerCase() }))
     return fail(res, 409, 'Username already taken.');
-  const salt = randomBytes(16).toString('hex');
-  const passwordHash = (await scrypt(password, salt, 64)).toString('hex');
+  const login = await credentials(password, passwordPolicy.admin);
   try {
     await admin.insertOne({
       _id: 'admin',
       username: username.toLowerCase(),
-      salt,
-      passwordHash,
+      ...login,
       createdAt: new Date(),
     });
   } catch (e) {
     if (e.code === 11000) return fail(res, 409, 'Admin already exists. Sign in.');
     throw e;
   }
-  await createSession(res, { _id: 'admin' });
+  await createSession(res, { _id: 'admin', version: login.version });
   res.json({ ok: true });
 });
 app.post('/api/login', loginLimit, async (req, res) => {
+  validateForm('post /login', req.body);
   const username = clean(req.body.username, 40).toLowerCase();
   const password = req.body.password;
   if (typeof password !== 'string' || password.length > 128)
     return fail(res, 401, 'Incorrect username or password.');
   const account =
-    (await admin.findOne({ _id: 'admin', username })) ||
+    (await admin.findOne({ _id: 'admin', username }, { projection: { settings: 0 } })) ||
     (await teachers.findOne({ username, enabled: { $ne: false } }));
   const candidate = (
     await scrypt(password, account?.salt || '00000000000000000000000000000000', 64)
@@ -276,6 +321,7 @@ app.post('/api/login', loginLimit, async (req, res) => {
   res.json({ ok: true });
 });
 app.post('/api/logout', async (req, res) => {
+  validateForm('post /logout', req.body);
   const token = getCookie(req);
   if (token) await sessions.deleteOne({ _id: hash('account:' + token) });
   res.clearCookie('feedesk_session', {
@@ -290,17 +336,14 @@ app.post('/api/password', loginLimit);
 route('post', '/password', async (req, res) => {
   const { account, isAdmin } = req.auth;
   const { currentPassword, password } = req.body;
-  check(
-    Object.keys(req.body).every((k) => ['currentPassword', 'password'].includes(k)),
-    'Only your own password can be changed.',
-  );
+
   check(
     typeof currentPassword === 'string' &&
       currentPassword.length <= 128 &&
       safeEqual((await scrypt(currentPassword, account.salt, 64)).toString('hex'), account.passwordHash),
     'Incorrect current password.',
   );
-  const update = await credentials(password, isAdmin ? 10 : 5);
+  const update = await credentials(password, isAdmin ? passwordPolicy.admin : passwordPolicy.teacher);
   const result = await (isAdmin ? admin : teachers).updateOne(
     { _id: account._id, passwordHash: account.passwordHash },
     { $set: update },
@@ -389,6 +432,8 @@ function route(method, path, handler) {
       const rule = access[method + ' ' + path];
       if (!req.auth.isAdmin && rule !== true && (!rule || !req.auth.can(rule)))
         return fail(res, 403, 'Administrator permission required.');
+      if (method !== 'get')
+        validateForm(method + ' ' + path, method === 'delete' && req.body === undefined ? {} : req.body);
       const day = today();
       if (day !== syncedDay) await synchronize(day);
       if (method !== 'get') cache = null;
@@ -448,11 +493,16 @@ const conflict =
   'This submission was already saved with different details. Refresh before making another entry.';
 const stale = 'This student has changed. Reopen their details to continue.';
 route('get', '/data', async (req, res, day) => {
-  const account = await admin.findOne({ _id: 'admin' }, { projection: { settings: 1 } });
   const { user, can, isAdmin } = req.auth;
-  const data = (await snapshot(day)).data,
-    settings = account?.settings || {};
-  if (isAdmin) return res.json({ ...data, user, settings, permissions });
+  const account = isAdmin
+    ? req.auth.account
+    : await admin.findOne(
+        { _id: 'admin' },
+        { projection: { 'settings.siteName': 1, 'settings.subtitle': 1 } },
+      );
+  const data = (await snapshot(day)).data;
+  const settings = { ...account?.settings, logo: publicLogo };
+  if (isAdmin) return res.json({ ...data, user, settings, permissions, logoCanvasSize: logoSize });
   const { siteName, subtitle, logo } = settings;
   res.json({
     user,
@@ -471,28 +521,24 @@ route('get', '/data', async (req, res, day) => {
   });
 });
 route('put', '/settings', async (req, res) => {
-  const { siteName, subtitle, displayName, logo = '' } = req.body || {};
-  if (logo !== '') {
-    check(
-      typeof logo === 'string' &&
-        logo.length <= 60000 &&
-        /^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/.test(logo),
-      'Choose a valid logo.',
-    );
-    const bytes = Buffer.from(logo.split(',')[1], 'base64');
-    check(
-      bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP',
-      'Invalid logo.',
-    );
-  }
+  const { siteName, subtitle, displayName, logo, logoPixels } = req.body;
+  check(
+    logo === undefined || (logo === '' && logoPixels === undefined),
+    'Choose the logo from Settings.',
+  );
   const settings = {
     siteName: clean(siteName, 60),
     subtitle: clean(subtitle, 80),
     displayName: clean(displayName, 60),
-    logo,
   };
-  await admin.updateOne({ _id: 'admin' }, { $set: { settings } });
-  res.json({ settings });
+  const update = Object.fromEntries(
+    Object.entries(settings).map(([key, value]) => ['settings.' + key, value]),
+  );
+  if (logoPixels !== undefined) update['settings.logo'] = await makeLogo(logoPixels);
+  else if (logo === '') update['settings.logo'] = '';
+  await admin.updateOne({ _id: 'admin' }, { $set: update });
+  publicLogo = update['settings.logo'] ?? publicLogo;
+  res.json({ settings: { ...settings, logo: publicLogo } });
 });
 route('get', '/fees', async (req, res, day) => res.json(feePage(await snapshot(day), req.query)));
 route('get', '/reports', async (req, res, day) => {
@@ -755,7 +801,15 @@ for (const kind of ['refund', 'correct'])
   studentAction(kind, (s, body, day, actor) => adjust(s, kind, body, day, actor));
 
 app.use('/api', (_req, res) => fail(res, 404, 'Not found.'));
-app.use(express.static(fileURLToPath(new URL('./public', import.meta.url)), { maxAge: 0 }));
+app.get('/healthz', (_req, res) => res.set('Cache-Control', 'no-store').json({ ok: true }));
+app.get(
+  ['/', '/index.html', '/styles.css', '/app.js'],
+  express.static(fileURLToPath(new URL('./public', import.meta.url)), {
+    maxAge: 0,
+    dotfiles: 'ignore',
+    redirect: false,
+  }),
+);
 app.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
   if (err.code === 11000)
@@ -766,6 +820,8 @@ app.use((err, req, res, next) => {
         ? 'A batch with that name already exists.'
         : 'This record already exists. Refresh the page.',
     );
+  if (err.status === 415) return fail(res, 415, 'Unsupported encoding.');
+  if (err instanceof URIError) return fail(res, 400, 'Invalid path.');
   if (err.type === 'entity.parse.failed') return fail(res, 400, 'Invalid request.');
   if (err.status === 413) return fail(res, 413, 'The request is too large.');
   if (err.expose && err.status && err.status < 500) return fail(res, err.status, err.message);

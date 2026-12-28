@@ -1,4 +1,5 @@
 import test from 'node:test';
+import sharp from 'sharp';
 import assert from 'node:assert/strict';
 import { randomUUID, randomBytes } from 'node:crypto';
 import { MongoClient, ObjectId } from 'mongodb';
@@ -79,6 +80,7 @@ test(
             SETUP_TOKEN: token,
             TRUST_PROXY: '0',
             NODE_ENV: 'test',
+            MIN_PASSWORD_LENGTH: '5',
           },
         });
         let ready = false;
@@ -151,7 +153,86 @@ test(
       });
       await launch();
       assert.equal((await call('/data')).status, 401);
+      assert.equal((await call('/settings', 'PUT', {})).status, 401);
       assert.equal((await call('/setup', 'POST', { username, password, token })).status, 200);
+      const page = await fetch(base.slice(0, -4) + '/');
+      assert.equal(page.status, 200);
+      assert.match(page.headers.get('content-security-policy'), /frame-ancestors 'none'/);
+      assert.equal(page.headers.get('x-content-type-options'), 'nosniff');
+      assert.equal(
+        (
+          await fetch(base + '/settings', {
+            method: 'PUT',
+            headers: { cookie, 'Content-Type': 'application/json' },
+            body: '{}',
+          })
+        ).status,
+        403,
+      );
+      const saveSettings = (payload) => call('/settings', 'PUT', payload);
+      assert.equal(
+        (
+          await fetch(base + '/settings', {
+            method: 'PUT',
+            headers: {
+              cookie,
+              'Content-Type': 'application/json',
+              'X-FeeDesk': '1',
+              'Sec-Fetch-Site': 'cross-site',
+            },
+            body: '{}',
+          })
+        ).status,
+        403,
+      );
+      assert.equal(
+        (await call('/login', 'POST', { username: { value: username }, password })).status,
+        400,
+      );
+      assert.equal(
+        (await call('/students', 'POST', { name: 'sample', guardian: { name: 'unknown' } })).status,
+        400,
+      );
+      assert.equal((await call('/teachers', 'POST', { name: 'sample', permissions: [{}] })).status, 400);
+      assert.equal((await fetch(base.slice(0, -4) + '/healthz')).status, 200);
+      for (const malformed of [
+        { siteName: { text: 'nested' } },
+        { siteName: [] },
+        { displayName: 123 },
+        { logo: 'data:image/webp;base64,UklGRgAAAABXRUJQ' },
+        { logo: 'photo.png' },
+        { logoPixels: 'short' },
+        { logoPixels: '!'.repeat(196608) },
+        { logoPixels: null },
+        { logo: '', logoPixels: 'a'.repeat(196608) },
+      ])
+        assert.equal((await saveSettings(malformed)).status, 400);
+      assert.equal((await saveSettings({ logoPixels: 'A'.repeat(210000) })).status, 413);
+      const settings = (
+        await saveSettings({
+          siteName: 'Arts & Maths',
+          logoPixels: Buffer.alloc(192 * 192 * 4, 255).toString('base64'),
+        })
+      ).body.settings;
+      assert.ok(settings.logo.startsWith('data:image/webp;base64,'));
+      const metadata = await sharp(Buffer.from(settings.logo.split(',')[1], 'base64')).metadata();
+      assert.equal(metadata.format, 'webp');
+      assert.equal(metadata.width, 192);
+      assert.equal(metadata.height, 192);
+      assert.ok(!metadata.exif && !metadata.xmp && !metadata.icc);
+      assert.equal((await saveSettings({ siteName: 'Renamed' })).body.settings.logo, settings.logo);
+      assert.equal(
+        (
+          await call('/batches', 'POST', {
+            name: 'Test',
+            monthlyFee: '50',
+            batchClass: '8',
+            unexpected: true,
+          })
+        ).status,
+        400,
+      );
+      assert.equal((await call('/data?filter=a&filter=b')).status, 400);
       const path = '/students/' + studentId;
       const initial = (await call('/data')).body;
       assert.equal(initial.students[0].monthlyFeePaise, 250000);
@@ -196,6 +277,8 @@ test(
       assert.deepEqual(concurrent.map((r) => r.status).sort(), [200, 409]);
       await stop(server);
       await launch();
+      assert.ok((await call('/data')).body.settings.logo.startsWith('data:image/webp;base64,'));
+      assert.equal((await saveSettings({ logo: '' })).body.settings.logo, '');
       const report = (await call('/reports?from=' + day + '&to=' + day)).body;
       assert.equal(report.collected, 600000);
       assert.equal(report.due, 30050);
@@ -301,7 +384,11 @@ test(
       const teacherPath = '/teachers/' + created.body.id;
       assert.equal((await call('/teachers', 'POST', { ...teacher, username: 'TUTOR' })).status, 409);
       assert.ok(!JSON.stringify((await call('/data')).body.teachers).includes('passwordHash'));
-      assert.equal((await call('/login', 'POST', teacher)).status, 200);
+      assert.equal(
+        (await call('/login', 'POST', { username: teacher.username, password: teacher.password }))
+          .status,
+        200,
+      );
       const teacherCookie = cookie;
       const restricted = (await call('/data')).body;
       assert.equal(restricted.metrics, undefined);
@@ -329,11 +416,20 @@ test(
         const result = await call(ledger + '/' + kind, 'POST', {
           rev: (await call(ledger)).body.rev,
           submissionId: randomUUID(),
-          actor: { id: 'admin' },
           ...fields,
         });
         assert.equal(result.status, 200, result.body.error);
       }
+      assert.equal(
+        (
+          await call(ledger + '/payments', 'POST', {
+            ...part,
+            submissionId: randomUUID(),
+            actor: { id: 'admin' },
+          })
+        ).status,
+        400,
+      );
       await record('payments', { ...part, amount: '100' });
       const hidden = (await call(ledger)).body.payments[0];
       assert.equal(hidden.actor, undefined);

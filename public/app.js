@@ -94,6 +94,7 @@ let pendingView = 0,
   detailToken = 0;
 const defaults = { siteName: 'FeeDesk', subtitle: 'Coaching manager', displayName: 'Administrator' };
 let branding = {};
+let passwordPolicy = { admin: 10, teacher: 5 };
 function setBranding(settings = {}) {
   branding = settings;
   document.title =
@@ -227,6 +228,7 @@ async function reloadView() {
 async function start() {
   try {
     const auth = await api('/auth');
+    passwordPolicy = auth.passwordPolicy || passwordPolicy;
     setBranding(auth.branding);
     if (auth.authenticated) {
       await refresh();
@@ -271,9 +273,11 @@ function showAuth(setup) {
       ? '<div class="field"><label for="token">Private setup code</label><input id="token" name="token" required autocomplete="off" placeholder="Code shown in the server terminal"><small>Available only on the server during first-time setup.</small></div>'
       : '') +
     '<div class="field"><label for="username">Username</label><input id="username" name="username" required autocomplete="username" maxlength="40" placeholder="Enter username"></div><div class="field"><label for="password">Password</label><input id="password" type="password" name="password" required maxlength="128" ' +
-    (setup ? 'minlength="10" autocomplete="new-password"' : 'autocomplete="current-password"') +
+    (setup
+      ? 'minlength="' + passwordPolicy.admin + '" autocomplete="new-password"'
+      : 'autocomplete="current-password"') +
     ' placeholder="' +
-    (setup ? 'At least 10 characters' : 'Enter password') +
+    (setup ? 'At least ' + passwordPolicy.admin + ' characters' : 'Enter password') +
     '"></div><div class="error-box" id="auth-error" hidden></div><button class="button primary" type="submit">' +
     (setup ? 'Create admin account' : 'Sign in') +
     icon('arrow') +
@@ -351,7 +355,7 @@ function settingsPreview(settings) {
   return brand(settings) + accountLabel(settings);
 }
 function settingsPage() {
-  const min = isAdmin() ? 10 : 5;
+  const min = isAdmin() ? passwordPolicy.admin : passwordPolicy.teacher;
   return (
     (isAdmin() ? brandingPage() : headline('Settings', 'Signed in as ' + state.data.user.username)) +
     `<form class="panel password-panel" id="password-form"><div class="dialog-body"><h2>Change password</h2>
@@ -370,9 +374,8 @@ function brandingPage() {
     ${field('subtitle', 'Subtitle', branding.subtitle || '', 'maxlength="80" placeholder="Coaching manager"')}
     ${field('displayName', 'Administrator display name', branding.displayName || '', 'maxlength="60" placeholder="Administrator"')}
     <div class="field"><label for="site-logo">Website logo</label>
-    <input id="site-logo" type="file" accept="image/png,image/jpeg,image/webp">
-    <small>PNG, JPG or WebP up to 5 MB. A square image works best.</small></div>
-    <input type="hidden" name="logo" value="${esc(branding.logo)}">
+    <input id="site-logo" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="logo-help">
+    <small id="logo-help">For a sharp, uncropped logo, use a 512 × 512 px transparent PNG with a small margin around the design. PNG, JPG or WebP up to 5 MB and 16 megapixels.</small></div>
     ${button('Remove logo', 'remove-logo', { small: true })}
     <div id="form-error" role="alert" class="error-box" hidden></div></div>
     <div class="dialog-actions">${button('Restore defaults', 'reset-settings')}<button class="button primary" type="submit">Save settings</button></div>
@@ -380,16 +383,64 @@ function brandingPage() {
     <div id="brand-preview">${settingsPreview(branding)}</div></section></div>`
   );
 }
+const logoChanges = new WeakMap();
+const logoSize = 192;
 function readSettings(form) {
   return Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, v.trim()]));
 }
 function previewSettings(form) {
   form.querySelector('#form-error').hidden = true;
-  $('#brand-preview').innerHTML = settingsPreview(readSettings(form));
+  $('#brand-preview').innerHTML = settingsPreview({
+    ...readSettings(form),
+    logo: logoChanges.get(form)?.preview ?? branding.logo,
+  });
 }
 document.addEventListener('input', (e) => {
   if (e.target.form?.id === 'settings-form') previewSettings(e.target.form);
 });
+async function matchesImageType(file) {
+  if (!file.size || file.size > 5 * 1024 * 1024) return false;
+  const bytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  const starts = (...values) => values.every((value, i) => bytes[i] === value);
+  switch (file.type) {
+    case 'image/png':
+      return /\.png$/i.test(file.name) && starts(137, 80, 78, 71, 13, 10, 26, 10);
+    case 'image/jpeg':
+      return /\.jpe?g$/i.test(file.name) && starts(255, 216, 255);
+    case 'image/webp':
+      return (
+        /\.webp$/i.test(file.name) &&
+        starts(82, 73, 70, 70) &&
+        String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP'
+      );
+    default:
+      return false;
+  }
+}
+
+async function prepareLogo(file) {
+  if (!(await matchesImageType(file))) throw Error();
+  const bitmap = await createImageBitmap(file);
+  try {
+    if (!bitmap.width || !bitmap.height || bitmap.width * bitmap.height > 16000000) throw Error();
+    const side = logoSize;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = side;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    const scale = side / Math.max(bitmap.width, bitmap.height);
+    const w = bitmap.width * scale,
+      h = bitmap.height * scale;
+    ctx.drawImage(bitmap, (side - w) / 2, (side - h) / 2, w, h);
+    const pixels = ctx.getImageData(0, 0, side, side).data;
+    let binary = '';
+    for (let i = 0; i < pixels.length; i += 8192)
+      binary += String.fromCharCode(...pixels.subarray(i, i + 8192));
+    return { preview: canvas.toDataURL('image/png'), payload: { logoPixels: btoa(binary) } };
+  } finally {
+    bitmap.close();
+  }
+}
 document.addEventListener('change', async (e) => {
   if (e.target.id !== 'site-logo') return;
   const input = e.target,
@@ -397,28 +448,25 @@ document.addEventListener('change', async (e) => {
     file = input.files[0];
   if (!file) return;
   const submit = form.querySelector('[type="submit"]');
-  submit.disabled = true;
+  submit.disabled = input.disabled = true;
+  const job = {};
+  logoChanges.set(form, job);
   try {
-    if (file.size > 5242880 || !['image/png', 'image/jpeg', 'image/webp'].includes(file.type))
-      throw Error();
-    const bitmap = await createImageBitmap(file);
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 192;
-    const scale = 192 / Math.max(bitmap.width, bitmap.height);
-    const w = bitmap.width * scale,
-      h = bitmap.height * scale;
-    canvas.getContext('2d').drawImage(bitmap, (192 - w) / 2, (192 - h) / 2, w, h);
-    bitmap.close();
-    if (!form.isConnected || input.files[0] !== file) return;
-    form.elements.logo.value = canvas.toDataURL('image/webp', 0.85);
+    const change = await prepareLogo(file);
+    if (!form.isConnected || logoChanges.get(form) !== job) return;
+    logoChanges.set(form, change);
     previewSettings(form);
   } catch {
+    if (!form.isConnected || logoChanges.get(form) !== job) return;
     input.value = '';
+    logoChanges.delete(form);
+    previewSettings(form);
     const error = form.querySelector('#form-error');
-    error.textContent = 'Choose a readable PNG, JPG or WebP image up to 5 MB.';
+    error.textContent =
+      'Choose a readable PNG, JPG or WebP up to 5 MB and 16 megapixels with a matching file extension.';
     error.hidden = false;
   } finally {
-    submit.disabled = false;
+    submit.disabled = input.disabled = false;
   }
 });
 function headline(title, desc, actions = '') {
@@ -630,44 +678,6 @@ function fees() {
 }
 // Older servers may page by month or return unsorted student groups.
 // Combine their pages before ranking students for the overview.
-async function groupLegacyFees(data, q, token) {
-  const groups = new Map();
-  const pages = Math.ceil(data.count / 25);
-  for (let page = 1; page <= pages; page++) {
-    q.set('page', page);
-    const result = page === data.page ? data : await api('/fees?' + q);
-    if (token !== pendingView) return;
-    for (const c of result.rows) {
-      if (c.periods) {
-        groups.set(c.studentId, c);
-        continue;
-      }
-      if (!groups.has(c.studentId)) {
-        groups.set(c.studentId, {
-          studentId: c.studentId,
-          periods: [],
-          billed: 0,
-          paid: 0,
-          waived: 0,
-          total: 0,
-        });
-      }
-      const row = groups.get(c.studentId);
-      row.periods.push(c);
-      row.billed += c.amountPaise;
-      row.paid += c.paidPaise;
-      row.waived += c.waivedPaise || 0;
-      if (c.status === 'Due') row.total += balance(c);
-    }
-  }
-  data.count = groups.size;
-  const items = [...groups.values()];
-  const overview = q.get('view') === 'overview';
-  if (overview) items.sort((a, b) => b.total - a.total);
-  data.pageSize = overview ? 6 : 25;
-  data.page = Math.min(state.pageNo, Math.ceil(items.length / data.pageSize) || 1);
-  data.rows = items.slice((data.page - 1) * data.pageSize, data.page * data.pageSize);
-}
 async function loadFees() {
   const token = ++pendingView;
   try {
@@ -690,10 +700,6 @@ async function loadFees() {
           },
     );
     const data = await api('/fees?' + q);
-    if (token !== pendingView) return;
-    if (data.rows.length && (!data.rows[0].periods || (overview && !data.pageSize))) {
-      await groupLegacyFees(data, q, token);
-    }
     if (token !== pendingView) return;
     state.pageNo = data.page;
     $('#fee-results').innerHTML =
@@ -1051,9 +1057,13 @@ function teacherForm(id) {
         'password',
         t?.username ? 'Reset password' : 'Password',
         '',
-        'type="password" minlength="5" maxlength="128" autocomplete="new-password" ' +
+        'type="password" minlength="' +
+          passwordPolicy.teacher +
+          '" maxlength="128" autocomplete="new-password" ' +
           (t?.username ? '' : 'required'),
-        t?.username ? 'Leave blank to keep the current password.' : 'At least 5 characters.',
+        t?.username
+          ? 'Leave blank to keep the current password.'
+          : 'At least ' + passwordPolicy.teacher + ' characters.',
       ) +
       (isAdmin()
         ? `<div class="full access-options"><label><input type="checkbox" name="enabled" ${t?.enabled === false ? '' : 'checked'}> Allow sign-in</label>
@@ -1799,7 +1809,7 @@ document.addEventListener('click', async (e) => {
         const form = $('#settings-form');
         if (action === 'reset-settings')
           for (const key of Object.keys(defaults)) form.elements[key].value = '';
-        form.elements.logo.value = '';
+        logoChanges.set(form, { preview: '', payload: { logo: '' } });
         $('#site-logo').value = '';
         previewSettings(form);
         break;
@@ -2066,6 +2076,7 @@ document.addEventListener('submit', async (e) => {
   }
   if (saving || !['auth-form', 'modal-form', 'settings-form', 'password-form'].includes(form.id)) return;
   const submit = form.querySelector('button[type="submit"]');
+  if (submit.disabled) return;
   saving = true;
   submit.disabled = true;
   const error = form.querySelector('#form-error,#auth-error,#password-error');
@@ -2078,13 +2089,16 @@ document.addEventListener('submit', async (e) => {
       return;
     }
     if (form.id === 'settings-form') {
-      if (!state.data.settings) {
+      if (!state.data.settings || state.data.logoCanvasSize !== logoSize) {
         error.textContent =
           'Restart FeeDesk with npm start and reload this page to enable saving settings.';
         error.hidden = false;
         return;
       }
-      const result = await api('/settings', 'PUT', readSettings(form));
+      const result = await api('/settings', 'PUT', {
+        ...readSettings(form),
+        ...logoChanges.get(form)?.payload,
+      });
       state.data.settings = result.settings;
       setBranding(result.settings);
       render();

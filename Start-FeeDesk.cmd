@@ -6,7 +6,8 @@ if errorlevel 1 goto missing
 node --env-file-if-exists=.env -e "process.exit(Number(process.versions.node.split('.')[0])>=22 ? 0 : 1)"
 if errorlevel 1 goto missing
 if not exist .env copy /-Y .env.example .env >nul
-if not exist node_modules\mongodb\package.json (
+node -e "require('mongodb');require('sharp')" >nul 2>&1
+if errorlevel 1 (
   call npm.cmd ci
   if errorlevel 1 goto failed
 )

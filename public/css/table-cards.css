@@ -1,0 +1,224 @@
+@container (max-width: 960px) {
+  .student-table table,
+  .student-table tbody {
+    display: block;
+  }
+  .student-table thead {
+    display: none;
+  }
+  .student-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+  }
+  .student-table td:first-child {
+    grid-column: 1/4;
+  }
+  .student-table td:nth-child(6) {
+    grid-row: 1;
+    grid-column: 4;
+    justify-self: end;
+  }
+  .student-table td:nth-child(2)::before {
+    content: 'Batch';
+  }
+  .student-table td:nth-child(3)::before {
+    content: 'Joined';
+  }
+  .student-table td:nth-child(4)::before {
+    content: 'Monthly fee';
+  }
+  .student-table td:nth-child(5)::before {
+    content: 'Total due';
+  }
+  .student-table td:last-child {
+    display: flex;
+    gap: 8px;
+    grid-column: 1/-1;
+    width: auto;
+    flex-wrap: wrap;
+  }
+  .student-table td:last-child .button {
+    width: auto;
+    flex: 1 1 110px;
+  }
+  .student-table td:last-child .button + .button {
+    margin: 0;
+  }
+  .student-table td:not(:first-child):not(:last-child)::before {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .student-table tbody tr {
+    border-bottom: 1px solid var(--line);
+    padding: 16px;
+    gap: 12px;
+  }
+  .student-table td {
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+}
+@container (max-width: 800px) {
+  :is(.batch-table, .teacher-table) :is(table, tbody) {
+    display: block;
+  }
+  :is(.batch-table, .teacher-table) thead {
+    display: none;
+  }
+  :is(.batch-table, .teacher-table) tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  :is(.batch-table, .teacher-table) td {
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  :is(.batch-table, .teacher-table) td:first-child,
+  :is(.batch-table, .teacher-table) td:last-child {
+    grid-column: 1/-1;
+    width: auto;
+  }
+  :is(.batch-table, .teacher-table) td::before {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .batch-table td:nth-child(2)::before {
+    content: 'Class';
+  }
+  .batch-table td:nth-child(3)::before {
+    content: 'Monthly fee';
+  }
+  .batch-table td:nth-child(4)::before {
+    content: 'Students';
+  }
+  .teacher-table td:nth-child(2)::before {
+    content: 'Subject';
+  }
+  .teacher-table td:nth-child(3)::before {
+    content: 'Phone';
+  }
+  .teacher-table td:nth-child(4)::before {
+    content: 'Email';
+  }
+  .batch-id {
+    max-width: none;
+  }
+  .table-actions .button {
+    flex: 1 1 90px;
+  }
+  .table-actions .button:first-child {
+    flex-basis: 108px;
+  }
+  .teacher-table td:last-child .button {
+    width: 100%;
+  }
+  .fee-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 16px;
+    gap: 12px;
+  }
+  .fee-summary .person {
+    grid-column: 1/3;
+  }
+  .fee-summary .month-toggle {
+    grid-column: 3;
+    grid-row: 1;
+    gap: 3px;
+    padding-inline: 4px;
+    justify-self: end;
+  }
+  .fee-summary > button:last-child {
+    grid-column: 1/-1;
+  }
+  .fee-months {
+    padding: 4px 10px;
+  }
+}
+@container (max-width: 570px) {
+  .report-table :is(table, tbody) {
+    display: block;
+  }
+  .report-table thead {
+    display: none;
+  }
+  .report-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 13px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .report-table td,
+  .report-table td:not(:first-child) {
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    text-align: left;
+  }
+  .report-table td:first-child {
+    grid-column: 1/-1;
+    font-weight: 650;
+  }
+  .report-table td::before {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .report-table td:nth-child(2)::before {
+    content: 'Collected';
+  }
+  .report-table td:nth-child(3)::before {
+    content: 'Refunded';
+  }
+  .report-table td:nth-child(4)::before {
+    content: 'Net';
+  }
+  .teacher-table tbody tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .teacher-table td:nth-child(4) {
+    grid-column: 1/-1;
+  }
+  .student-table tbody tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .student-table td:first-child {
+    grid-column: 1/-1;
+    padding-right: 82px;
+  }
+  .student-table td:nth-child(6) {
+    grid-column: 2;
+  }
+  .student-table td:first-child,
+  .student-table td:nth-child(6) {
+    grid-row: 1;
+    align-self: center;
+  }
+  .fee-summary .person {
+    grid-column: 1/-1;
+  }
+  .fee-summary .month-toggle {
+    grid-row: 3;
+    grid-column: 1/3;
+    justify-self: stretch;
+  }
+  .fee-summary > button:last-child {
+    grid-column: 3;
+    grid-row: 3;
+  }
+  .fee-summary {
+    gap: 12px 6px;
+    padding: 14px;
+  }
+}

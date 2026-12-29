@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
-    "reset-admin": "node --env-file-if-exists=.env reset-admin.js",
+    "reset-admin": "node --env-file-if-exists=.env scripts/reset-admin.js",
     "test": "node --test"
   },
   "engines": {

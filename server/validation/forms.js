@@ -1,4 +1,4 @@
-import { check } from './ledger.js';
+import { check } from './fields.js';
 
 const teacher = 'name username password subject phone email permissions enabled';
 const batch = 'name batchClass monthlyFee';
@@ -25,6 +25,7 @@ const fields = {
   'post /students/:id/refund': adjustment,
   'post /students/:id/correct': adjustment,
 };
+
 function validValue(key, value) {
   if (key === 'permissions' || key === 'starts')
     return Array.isArray(value) && value.every((x) => typeof x === 'string');

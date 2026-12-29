@@ -1,0 +1,249 @@
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.site-logo {
+  width: 39px;
+  height: 39px;
+  object-fit: contain;
+  flex: none;
+  border-radius: 9px;
+}
+.brand-mark {
+  flex: none;
+}
+.brand-name,
+.user strong,
+.crumb {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.sidebar {
+  overflow-y: auto;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  background: var(--green);
+  font-size: 25px;
+  font-weight: 800;
+  color: white;
+  border-radius: 12px;
+  font-family: Georgia, serif;
+  font-style: italic;
+}
+.brand-name {
+  font-weight: 750;
+  font-size: 22px;
+  letter-spacing: -1px;
+}
+.brand small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: clamp(220px, 19vw, 265px) minmax(0, 1fr);
+}
+.sidebar {
+  background: #fff;
+  border-right: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  padding: 28px 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 33px;
+}
+.sidebar .brand {
+  padding: 0 3px;
+}
+.nav-title {
+  padding: 0 12px;
+  margin-bottom: 9px;
+  text-transform: uppercase;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: #849187;
+}
+.nav {
+  display: grid;
+  gap: 6px;
+}
+.nav button {
+  border: 0;
+  background: transparent;
+  color: #596961;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  border-radius: 9px;
+  padding: 12px 13px;
+  font-weight: 550;
+}
+.nav button:hover {
+  background: #f3f6f3;
+}
+.nav button.active {
+  color: var(--green);
+  background: var(--mint);
+  font-weight: 750;
+}
+.nav button .icon {
+  width: 20px;
+  height: 20px;
+}
+.side-bottom {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 7px 12px;
+}
+.user .avatar {
+  background: #e8eee8;
+}
+.user strong {
+  display: block;
+  font-size: 13px;
+}
+.user small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.logout {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: white;
+  color: var(--muted);
+  padding: 10px 12px;
+  text-align: left;
+}
+.logout:hover {
+  background: #f5f6f2;
+  border-radius: 8px;
+}
+.main {
+  min-width: 0;
+}
+.topbar {
+  min-height: 72px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+}
+.crumb {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+.crumb strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.date-label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+.workspace {
+  max-width: 1400px;
+  margin: auto;
+  padding: 32px;
+}
+.pagehead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 25px;
+}
+.pagehead h1 {
+  font-size: 31px;
+  line-height: 1.18;
+  font-weight: 720;
+  letter-spacing: -1.2px;
+  margin: 0 0 6px;
+}
+.pagehead p {
+  color: var(--muted);
+  margin: 0;
+  font-size: 14px;
+}
+
+.brand-name {
+  container-type: inline-size;
+  flex: 1;
+  line-height: 1.18;
+}
+.brand-title {
+  display: block;
+  font-size: clamp(15px, 15cqi, 22px);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.brand-title.extended {
+  font-size: clamp(15px, 11cqi, 21px);
+}
+.brand small {
+  line-height: 1.4;
+  margin-top: 3px;
+  text-wrap: pretty;
+}
+.sidebar {
+  height: 100dvh;
+}
+.nav .more-link {
+  display: none;
+}
+.refresh .icon {
+  display: none;
+}
+
+.crumb {
+  flex: 1;
+}
+.crumb strong,
+.date-label,
+.metric-icon,
+.close {
+  flex-shrink: 0;
+}
+.topbar {
+  gap: 14px;
+}
+.pagehead,
+.panel-head,
+.table-actions,
+.summary-line,
+.auth-example .period {
+  flex-wrap: wrap;
+}
+.pagehead > div:first-child {
+  flex: 1 1 290px;
+}

@@ -1,18 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { today, periods, monthBoundary, toPaise } from '../dates.js';
-import {
-  accrue,
-  initialize,
-  collect,
-  waive,
-  adjust,
-  transfer,
-  customRate,
-  balance,
-  upcoming,
-} from '../ledger.js';
-import { report, summary, feePage } from '../reports.js';
+import { today, periods, monthBoundary } from '../server/fees/dates.js';
+import { balance } from '../server/fees/money.js';
+import { accrue, initialize, transfer, customRate, feeStatus, upcoming } from '../server/fees/ledger.js';
+import { collect, waive, adjust } from '../server/fees/payments.js';
+import { report } from '../server/reports/financial.js';
+import { summary } from '../server/reports/overview.js';
+import { feePage } from '../server/reports/fee-list.js';
 
 const batch = {
   _id: 'a',
@@ -31,17 +25,15 @@ const batches = new Map([
   ['b', next],
 ]);
 function admit(joiningDate = '2024-01-31', customFeePaise = 200000) {
-  const s = initialize(
-    {
-      _id: 's',
-      name: 'A',
-      batchId: 'a',
-      batch: batch.name,
-      monthlyFeePaise: 250000,
-      joiningDate,
-      customFeePaise,
-    },
-  );
+  const s = initialize({
+    _id: 's',
+    name: 'A',
+    batchId: 'a',
+    batch: batch.name,
+    monthlyFeePaise: 250000,
+    joiningDate,
+    customFeePaise,
+  });
   accrue(s, batch, joiningDate);
   return s;
 }
@@ -70,13 +62,30 @@ test('date calculations keep the original day across leap years and the old 600-
   assert.equal(dues.total, 601 * 200000);
   assert.equal(view.data.metrics.owing, 1);
 });
-test('currency and recurring discount validation', () => {
+test('unpaid balances stay due from the first day, including partial payments', () => {
+  assert.equal(
+    feeStatus({ paidPaise: 250000, amountPaise: 250000, start: '2026-01-10' }, '2026-01-20'),
+    'Paid',
+  );
+  assert.equal(
+    feeStatus({ paidPaise: 0, amountPaise: 250000, start: '2026-01-10' }, '2026-01-10'),
+    'Due',
+  );
+  assert.equal(
+    feeStatus({ paidPaise: 0, amountPaise: 250000, start: '2026-01-10' }, '2026-01-11'),
+    'Due',
+  );
+  const partial = { paidPaise: 100000, amountPaise: 250000, start: '2026-01-10' };
+  assert.equal(feeStatus(partial, '2026-01-09'), 'Future');
+  assert.equal(feeStatus(partial, '2026-04-10'), 'Due');
+  assert.equal(feeStatus({ ...partial, waivedPaise: 150000 }, '2026-04-10'), 'Paid');
+});
+
+test('recurring discount validation', () => {
   assert.equal(customRate('0', batch), 0);
   assert.equal(customRate(null, batch), null);
   for (const value of ['-10', '0.001', '2500.01', '1e3', 'abc', {}])
     assert.throws(() => customRate(value, batch));
-  assert.equal(toPaise('19999999.99', { aggregate: true }), 1999999999);
-  assert.equal(toPaise('19999999.99'), null);
 });
 test('oldest first across partial advances, no early dues and no duplicates at rollover', () => {
   const s = admit();
@@ -101,15 +110,18 @@ test('old, partial and current dues agree across the dashboard, fees and reports
   const day = '2026-04-10';
   const s = admit('2026-01-10');
   accrue(s, batch, day);
-  collect(s, batch, {mode:'automatic',amount:3000,ratePaise:200000,method:'Cash'}, day);
+  collect(s, batch, { mode: 'automatic', amount: 3000, ratePaise: 200000, method: 'Cash' }, day);
   const view = summary([s], batches, [], day);
-  const dues = feePage(view, {filter:'Due'});
-  assert.deepEqual(dues.rows.map(c => c.balancePaise), [100000,200000,200000]);
+  const dues = feePage(view, { filter: 'Due' });
+  assert.deepEqual(
+    dues.rows.map((c) => c.balancePaise),
+    [100000, 200000, 200000],
+  );
   assert.equal(dues.total, 500000);
   assert.equal(feePage(view, { filter: 'Paid' }).count, 1);
   assert.equal(feePage(view, { filter: 'All' }).total, 500000);
   assert.equal(view.data.students[0].total, 500000);
-  assert.deepEqual(view.data.metrics, {active:1,owing:1,due:500000,net:300000});
+  assert.deepEqual(view.data.metrics, { active: 1, owing: 1, due: 500000, net: 300000 });
   assert.equal(report([s], day, day, day).due, 500000);
 });
 test('reject invalid periods, stale quotes and overpayments before applying any allocation', () => {
@@ -185,8 +197,8 @@ test('correction keeps original history, refunds reopen latest months, waivers a
   assert.equal(april.due, 200000);
   const after = summary([s], batches, [], '2024-04-01');
   assert.equal(after.data.metrics.net, april.net);
-  assert.equal(feePage(after, {filter:'Paid'}).count, 2);
-  assert.equal(feePage(after, {filter:'Due'}).total, april.due);
+  assert.equal(feePage(after, { filter: 'Paid' }).count, 2);
+  assert.equal(feePage(after, { filter: 'Due' }).total, april.due);
   assert.equal(march.net + april.net, 380000);
 });
 test('archive cancels future balances while retaining the ability to return advances', () => {

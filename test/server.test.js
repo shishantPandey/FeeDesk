@@ -11,7 +11,7 @@ import { join, dirname, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as pause } from 'node:timers/promises';
-import { today, monthBoundary } from '../dates.js';
+import { today, monthBoundary } from '../server/fees/dates.js';
 
 const host = '127.0.0.1';
 const mongo = process.env.FEEDESK_TEST_MONGOD || 'C:/Program Files/MongoDB/Server/9.0/bin/mongod.exe';

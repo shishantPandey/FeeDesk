@@ -1,0 +1,180 @@
+.table-scroll {
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  white-space: normal;
+  text-align: left;
+}
+th {
+  padding: 11px 17px;
+  color: #738279;
+  font-size: 11px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.55px;
+  background: #f7f8f5;
+  border-bottom: 1px solid var(--line);
+}
+td {
+  padding: 15px 17px;
+  border-bottom: 1px solid #eef0eb;
+  font-size: 13px;
+}
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+tbody tr:hover {
+  background: #fcfdfb;
+}
+.person {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #edf2ec;
+  color: var(--green);
+  height: 35px;
+  width: 35px;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 750;
+}
+.person strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 650;
+}
+.person small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.batch-id {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+}
+.table-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.recent-row {
+  padding: 14px 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.recent-row:last-child {
+  border-bottom: none;
+}
+#choices .recent-row {
+  padding: 12px 0;
+}
+#choose-search {
+  width: 100%;
+}
+
+.roster-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 105px minmax(0, 1.2fr);
+  gap: 12px;
+  align-items: end;
+  width: 100%;
+}
+.roster-filters label:not(.searchbox) {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 650;
+  color: #43584e;
+}
+.roster-filters select,
+.roster-filters input[data-roll-filter] {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 10px;
+  background: white;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ink);
+  height: 42px;
+}
+.roster-filters .searchbox {
+  min-width: 0;
+  max-width: none;
+  height: 42px;
+}
+.roll-tag {
+  color: var(--green);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+#choices {
+  margin-top: 12px;
+}
+dialog .roster-filters {
+  grid-template-columns: minmax(0, 1fr) 100px;
+}
+dialog .roster-filters .searchbox {
+  grid-column: 1/-1;
+}
+
+.recent-person .actor-line {
+  margin-left: 44px;
+  font-size: 12px;
+}
+.recent-person {
+  min-width: 0;
+}
+
+.recent-row {
+  grid-template-columns: minmax(0, 1fr) fit-content(36%) auto;
+}
+#choices .recent-row strong {
+  overflow-wrap: anywhere;
+}
+
+/* Table layouts depend on available panel width, including on tablets with a sidebar. */
+.table-scroll,
+#fee-results {
+  container-type: inline-size;
+}
+th,
+td {
+  overflow-wrap: anywhere;
+}
+.student-table td:last-child {
+  width: 166px;
+}
+.student-table td:last-child .button {
+  width: 100%;
+}
+.student-table td:last-child .button + .button {
+  margin-top: 6px;
+}
+.batch-table td:last-child {
+  width: 30%;
+}
+.batch-table .table-actions {
+  gap: 6px;
+}
+.batch-id {
+  max-width: 18ch;
+}

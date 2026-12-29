@@ -1,0 +1,44 @@
+export const permissions = {
+  students: 'View students',
+  addStudent: 'Add students and set admission fees',
+  edit: 'Edit students and monthly rates',
+  transfer: 'Transfer students',
+  archive: 'Archive students',
+  fees: 'View individual fee history',
+  payments: 'Collect fees',
+  correct: 'Correct payments',
+  refund: 'Refund payments',
+  waive: 'Waive fees',
+  totals: 'View institute totals, fee lists and reports',
+  batches: 'Manage batches and rates',
+  addTeacher: 'Create teachers without permissions',
+};
+export const access = {
+  'get /data': true,
+  'post /password': true,
+  'get /fees': 'totals',
+  'get /reports': 'totals',
+  'get /batches': 'batches',
+  'post /batches': 'batches',
+  'patch /batches/:id': 'batches',
+  'delete /batches/:id': 'batches',
+  'post /teachers': 'addTeacher',
+  'post /students': 'addStudent',
+  'get /students/:id': 'students',
+  'patch /students/:id': 'edit',
+  ...Object.fromEntries(
+    ['payments', 'transfer', 'archive', 'correct', 'refund', 'waive'].map((k) => [
+      'post /students/:id/' + k,
+      k,
+    ]),
+  ),
+};
+
+export function effectivePermissions(account) {
+  const rights = new Set(account.permissions || []);
+  if (['payments', 'correct', 'waive', 'refund', 'totals'].some((k) => rights.has(k)))
+    rights.add('fees');
+  if (['edit', 'transfer', 'archive', 'fees'].some((k) => rights.has(k))) rights.add('students');
+
+  return rights;
+}

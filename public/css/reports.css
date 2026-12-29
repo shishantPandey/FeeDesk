@@ -1,0 +1,111 @@
+.report-title {
+  font-size: 19px;
+  margin: 20px 0;
+}
+.current-balances {
+  padding: 18px 20px;
+  justify-content: space-between;
+}
+#range-form {
+  align-items: flex-end;
+}
+#range-form .field {
+  margin: 0;
+}
+#range-form input {
+  padding: 8px 12px;
+}
+.report-table th {
+  position: sticky;
+  top: 0;
+}
+.report-table td:first-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 115px;
+}
+
+#activity {
+  scroll-margin-top: 12px;
+}
+
+#range-form {
+  max-width: 100%;
+}
+#range-form > .field {
+  flex: 1 1 142px;
+}
+.report-table .table-scroll {
+  max-height: clamp(285px, 54dvh, 520px);
+}
+.report-table td {
+  font-variant-numeric: tabular-nums;
+}
+.report-table td:not(:first-child),
+.report-table th:not(:first-child) {
+  text-align: right;
+}
+/* Fee activity */
+.actor-line {
+  margin: 6px 0 0;
+  color: var(--green2);
+  font-size: 13px;
+  font-weight: 600;
+}
+#activity .toolbar {
+  justify-content: flex-start;
+  background: #fafbf9;
+}
+#activity .field {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+  flex: 1 1 150px;
+  max-width: 340px;
+}
+#activity select {
+  font-size: 14px;
+  font-weight: 500;
+}
+.activity-entry {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  font-size: 13px;
+}
+.activity-entry + .activity-entry {
+  border-top: 1px solid var(--line);
+}
+.activity-entry small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 4px;
+}
+.event-type {
+  display: inline-block;
+  font-weight: 650;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 32px;
+  color: var(--green);
+  background: var(--mint);
+}
+.event-type.refund {
+  background: #fcebea;
+  color: var(--red);
+}
+.event-type.correct {
+  background: #edf0fa;
+  color: #415482;
+}
+.event-type.waive {
+  background: #fbefe5;
+  color: var(--orange);
+}
+#activity .panel-foot {
+  flex-wrap: wrap;
+}

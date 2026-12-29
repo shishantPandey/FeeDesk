@@ -2,14 +2,16 @@
 
 FeeDesk is a local, single-administrator fee manager for a coaching institute. Teachers can sign in with individual permissions. Students have no login. The app records money received and returned. No bank, card or UPI account is connected.
 
+**Working on the code?** The [feature guide](docs/CODE_MAP.md) links each screen to its files and walks through how a payment reaches MongoDB.
+
 ## Start on Windows
 
 1. Install a current release of Node.js 22 or later that supports `--env-file-if-exists`. Install MongoDB Community Server and start the MongoDB service. Compass is optional.
-2. Open `Start-FeeDesk.cmd`. On a fresh installation it copies `.env.example` if `.env` is missing and installs dependencies if needed. Keep the terminal open.
+2. Open a terminal in the project folder. On a fresh installation run `npm ci` once. To customize local settings, copy `.env.example` to `.env` if you do not already have one. Run `npm start` and keep the terminal open. In PowerShell you can use `npm.cmd`.
 3. Open [FeeDesk](http://127.0.0.1:3000) or the address shown in the terminal.
 4. On a new database, enter the private code shown in the terminal and create the administrator. Setup signs you in. On an existing database, use the existing administrator login.
 
-To start from a terminal, run `npm ci` once for a fresh installation and `npm start` to launch. In PowerShell you can use `npm.cmd`. Use Ctrl+C in the server terminal to stop. Run only one FeeDesk server per database.
+Use Ctrl+C in the server terminal to stop. Run only one FeeDesk server per database.
 
 The default MongoDB server is `mongodb://127.0.0.1:27017`. The database name is `feedesk1`. Keep your existing `.env`. The `MONGODB_DB` setting selects the database independently of the database path in `MONGODB_URI`. If the setup screen appears unexpectedly, check this setting before creating an administrator.
 
@@ -77,7 +79,8 @@ The default host is loopback only. Keep MongoDB private. For an HTTPS deployment
 
 ## Production checklist
 
-- Install a supported Node.js release and run `npm ci --omit=dev` on the target system. Include optional dependencies for the platform-specific Sharp image encoder. Use `npm start` with a single running app instance. The Windows launcher and test suite are optional on the server.
+- Include `package.json`, `package-lock.json`, `server.js` and the complete `server/` and `public/` folders. Include `scripts/` wherever you use `npm run reset-admin`.
+- Install a supported Node.js release and run `npm ci --omit=dev` on the target system. Include optional dependencies for the platform-specific Sharp image encoder. Use `npm start` with a single running app instance.
 - Configure HTTPS, `NODE_ENV=production`, the private MongoDB credentials and a separate production database. Set `MIN_PASSWORD_LENGTH=15` for password-only sign-in. This increases the minimum for new and changed passwords, including resets. Rotate existing short passwords before going live. The setting does not retroactively replace passwords.
 - Keep the setup token private and remove it from the host after the administrator is created. Keep secrets, database dumps and backups outside the repository and the public directory.
 - Allow a 200 KiB JSON request for the authenticated settings route. Other JSON routes allow 64 KiB. Keep the site and API on the same origin. Configure static asset compression at the host if available. Avoid caching API responses.

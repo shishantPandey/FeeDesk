@@ -1,0 +1,93 @@
+:root {
+  --bg: #f5f6f2;
+  --white: #fff;
+  --ink: #172d27;
+  --muted: #586a62;
+  --line: #e1e6df;
+  --green: #194b40;
+  --green2: #236453;
+  --mint: #e9f3ec;
+  --orange: #a75b28;
+  --red: #9d493e;
+  --shadow: 0 8px 25px #1b342609;
+  --radius: 13px;
+  font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  font-size: 14px;
+  line-height: 1.5;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 3px solid #81af98;
+  outline-offset: 2px;
+}
+a {
+  color: var(--green);
+}
+[hidden] {
+  display: none !important;
+}
+.loading-screen {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  height: 100vh;
+  color: var(--muted);
+}
+
+/* Shared sizing and account identity */
+body {
+  overflow-wrap: anywhere;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+button,
+input,
+select,
+textarea,
+.field,
+.form-grid,
+.user > div,
+.person > div,
+.panel,
+.brand,
+.metric,
+.auth-body,
+.auth-intro,
+.date-label,
+.pagehead > div,
+.section-grid > * {
+  min-width: 0;
+}
+input,
+select,
+textarea,
+.button,
+.tabs,
+.pager {
+  max-width: 100%;
+}

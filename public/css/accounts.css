@@ -1,0 +1,164 @@
+.settings-grid {
+  align-items: start;
+}
+#brand-preview {
+  padding: 18px 0;
+}
+#brand-preview .user {
+  display: flex;
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+  padding: 16px 0 0;
+}
+
+.auth {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(320px, 1fr) minmax(360px, 1fr);
+  background: white;
+}
+.auth-intro {
+  background: #173d34;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 48px 56px;
+  min-height: 100vh;
+}
+.auth-intro .brand-mark {
+  background: #d9eddb;
+  color: #173d34;
+}
+.auth-intro .brand small {
+  color: #b5d0be;
+}
+.auth-intro h1 {
+  font-size: clamp(30px, 4vw, 54px);
+  line-height: 1.12;
+  letter-spacing: -2px;
+  max-width: 570px;
+  font-weight: 700;
+  margin: 0 0 18px;
+}
+.auth-intro p {
+  max-width: 460px;
+  color: #c0d7c8;
+  line-height: 1.7;
+  font-size: 15px;
+}
+.auth-example {
+  padding: 22px;
+  border: 1px solid #ffffff2a;
+  border-radius: 15px;
+  background: #ffffff0a;
+  max-width: 460px;
+}
+.auth-example .label {
+  font-size: 11px;
+  color: #b5d0be;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 11px;
+}
+.auth-example .period {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #ffffff1c;
+}
+.auth-example .period:last-child {
+  border: 0;
+}
+.auth-example small {
+  color: #b5d0be;
+}
+.auth-body {
+  display: grid;
+  place-items: center;
+  padding: 35px;
+}
+.auth-form {
+  width: min(100%, 400px);
+}
+.auth-form h2 {
+  font-size: 32px;
+  letter-spacing: -1px;
+  margin: 0 0 7px;
+}
+.auth-form > p {
+  color: var(--muted);
+  margin: 0 0 27px;
+}
+
+.auth-form .button {
+  width: 100%;
+  padding: 13px;
+}
+.auth-form .support {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 17px;
+}
+
+.access-options {
+  border-block: 1px solid var(--line);
+  padding: 14px 0;
+}
+.access-options > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.access-options label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.access-options input {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  margin: 1px 0;
+  accent-color: var(--ink);
+}
+.access-options h3 {
+  margin: 16px 0 6px;
+}
+.password-panel {
+  max-width: 540px;
+  margin-top: 20px;
+}
+.password-panel .field {
+  margin-top: 14px;
+}
+.teacher-tasks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.auth {
+  min-height: 100dvh;
+}
+.auth-intro {
+  min-height: 100dvh;
+  gap: 24px;
+  padding: clamp(24px, 4vw, 56px);
+}
+.auth-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.access-options > div {
+  gap: 6px 16px;
+}
+.access-options label {
+  align-items: center;
+}

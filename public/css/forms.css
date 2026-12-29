@@ -1,0 +1,159 @@
+.field {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 15px;
+}
+.field label {
+  font-size: 12px;
+  font-weight: 650;
+  color: #43584e;
+}
+.field input,
+.field select,
+.field textarea {
+  border: 1px solid #dce3dc;
+  border-radius: 8px;
+  padding: 11px 12px;
+  min-width: 0;
+  width: 100%;
+  background: white;
+  color: var(--ink);
+}
+.field input:read-only {
+  background: #f2f4ef;
+  color: var(--muted);
+}
+.field small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+}
+.full {
+  grid-column: 1/-1;
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--line);
+}
+.dialog-head h2 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: -0.4px;
+}
+.dialog-body {
+  padding: 22px 24px;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 24px 22px;
+}
+.close {
+  border: 0;
+  background: transparent;
+  padding: 7px;
+  color: var(--muted);
+  border-radius: 8px;
+}
+.close:hover {
+  background: #f2f4ef;
+}
+dialog {
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  max-width: min(94vw, 620px);
+  width: 100%;
+  max-height: 92vh;
+  box-shadow: 0 30px 90px #142f2840;
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #142c2680;
+  backdrop-filter: blur(2px);
+}
+
+.dialog-body h3 {
+  margin: 6px 0 10px;
+  font-size: 15px;
+}
+.dialog-body,
+.dialog-head,
+.summary-line,
+.history-entry,
+.details-meta,
+.person,
+.recent-row {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.dialog-actions {
+  justify-content: flex-end;
+}
+.dialog-body .person strong {
+  font-size: 14px;
+}
+#form-error,
+#auth-error {
+  overflow-wrap: anywhere;
+}
+
+.dialog-body .error-box {
+  scroll-margin: 10px;
+}
+
+.field {
+  grid-template-columns: minmax(0, 1fr);
+}
+.field input[type='file'] {
+  text-overflow: ellipsis;
+}
+.form-grid > * {
+  min-width: 0;
+}
+
+dialog {
+  max-height: 92dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 78px 0 18px;
+}
+.dialog-head {
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 1;
+  gap: 12px;
+}
+.dialog-head h2 {
+  line-height: 1.25;
+}
+.long-title .dialog-head {
+  position: static;
+  align-items: flex-start;
+}
+.close {
+  height: 42px;
+  width: 42px;
+  display: grid;
+  place-items: center;
+}
+#modal-content .dialog-actions {
+  padding-top: 12px;
+}
+.dialog-actions .button {
+  min-height: 42px;
+}
+.dialog-actions .danger {
+  margin-right: auto;
+}

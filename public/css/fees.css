@@ -1,0 +1,334 @@
+.money {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.fee-group + .fee-group {
+  border-top: 1px solid var(--line);
+}
+.fee-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) 118px 80px;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.fee-summary small {
+  display: block;
+  color: var(--muted);
+}
+.month-toggle[aria-expanded='true'] .icon {
+  transform: rotate(90deg);
+}
+.fee-months {
+  background: var(--bg);
+  padding: 4px 18px;
+  max-height: 420px;
+  overflow: auto;
+}
+.fee-months .history-entry {
+  background: white;
+}
+.fee-months p {
+  margin: 5px 0;
+}
+.balance {
+  color: var(--orange);
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 20px;
+  background: #eef1ed;
+  color: #65736e;
+  font-size: 11px;
+  font-weight: 650;
+}
+.status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.status.paid,
+.status.active {
+  background: #e9f4ea;
+  color: #28724f;
+}
+.status.due {
+  background: #fcebea;
+  color: #a1332a;
+}
+
+.summary-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #f3f6f1;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 12px 14px;
+  margin-bottom: 15px;
+}
+.summary-line strong {
+  font-size: 19px;
+}
+.summary-line small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.details-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.details-meta span {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+.details-meta strong {
+  font-size: 14px;
+}
+.history-entry {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  margin: 10px 0;
+  padding: 12px;
+}
+.history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.history-payment {
+  border-top: 1px solid var(--line);
+  margin-top: 9px;
+  padding-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.muted,
+.rate-options small,
+.period-choice small,
+#allocation small {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.custom-rate {
+  display: block;
+  color: var(--green2);
+  font-size: 11px;
+  font-weight: 500;
+}
+.rate-options,
+.allocation,
+.audit,
+.advance {
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--bg);
+  margin: 0 0 14px;
+}
+.tick,
+.period-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+}
+.tick {
+  padding: 10px 0;
+}
+.tick input,
+.period-choice input {
+  accent-color: var(--green);
+  height: 17px;
+  width: 17px;
+  margin: 0;
+  flex-shrink: 0;
+}
+#rate-info {
+  font-weight: 650;
+  color: var(--green);
+  margin-bottom: 4px;
+}
+#rate-field .field {
+  margin-bottom: 7px;
+}
+.period-list,
+.allocation,
+.report-table .table-scroll {
+  max-height: 285px;
+  overflow: auto;
+}
+.period-list {
+  margin-bottom: 15px;
+}
+.period-choice {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 4px 0;
+  background: white;
+}
+.period-choice span {
+  flex: 1;
+  min-width: 0;
+}
+.period-choice small {
+  display: block;
+  font-weight: 400;
+}
+.period-choice:has(input:checked) {
+  border-color: #6daa8e;
+  background: var(--mint);
+}
+.advance summary {
+  color: var(--green);
+  font-size: 13px;
+  cursor: pointer;
+  font-weight: 650;
+}
+.advance[open] summary {
+  margin-bottom: 10px;
+}
+.allocation .rate-summary {
+  font-size: 13px;
+  margin-top: 5px;
+}
+.history-row .actions {
+  margin-left: auto;
+}
+.audit {
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+.status.future {
+  background: #edf0fa;
+  color: #415482;
+}
+
+.fee-totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 26px;
+  background: var(--mint);
+  padding: 14px 20px;
+  color: var(--green);
+  font-size: 13px;
+}
+.fee-totals b {
+  margin-left: 4px;
+  white-space: nowrap;
+}
+#period-picker {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.payment-mode {
+  display: flex;
+  padding: 4px;
+  background: #f1f4ef;
+  border-radius: 10px;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.payment-mode label {
+  flex: 1;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 10px 4px;
+  border-radius: 7px;
+}
+.payment-mode label:has(:checked) {
+  background: white;
+  color: var(--green);
+  box-shadow: 0 1px 4px #15362b1c;
+}
+.payment-mode input {
+  margin: 0;
+  accent-color: var(--green);
+}
+#amount-help {
+  margin: 0 0 14px;
+}
+
+.due-heading,
+.due-actions {
+  flex-wrap: wrap;
+}
+.due-actions,
+.due-actions label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.due-actions label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.due-actions select {
+  padding: 8px;
+  max-width: 230px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.period-choice b {
+  max-width: 48%;
+  text-align: right;
+}
+.payment-mode input {
+  flex: none;
+}
+.tick,
+.period-choice,
+.access-options label {
+  min-height: 40px;
+}
+
+.access-options input,
+.tick input,
+.period-choice input,
+.payment-mode input {
+  width: 19px;
+  height: 19px;
+}
+.details-meta {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}

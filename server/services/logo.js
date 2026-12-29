@@ -1,5 +1,5 @@
+import { check } from '../validation/fields.js';
 import sharp from 'sharp';
-import { check } from './ledger.js';
 
 // The API accepts a fixed RGBA canvas, never a user-supplied image container,
 // filename, path or URL. Only this encoder can produce a public logo.

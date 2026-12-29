@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
-import { validateForm } from '../forms.js';
-import { makeLogo, loadStoredLogo, logoSize } from '../logo.js';
+import { validateForm } from '../server/validation/forms.js';
+import { makeLogo, loadStoredLogo, logoSize } from '../server/services/logo.js';
 
 test('forms accept only named fields and expected value types', () => {
   for (const [route, body] of [

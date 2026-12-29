@@ -1,0 +1,364 @@
+@media (max-width: 620px) {
+  .sidebar {
+    padding: 12px 4px 12px 15px;
+  }
+  .sidebar .brand-mark,
+  .sidebar .site-logo {
+    width: 36px;
+    height: 36px;
+  }
+  .workspace {
+    padding: 18px 12px;
+  }
+  .topbar {
+    padding: 4px 14px 4px 0;
+  }
+  .pagehead {
+    margin-bottom: 16px;
+  }
+  .pagehead > div:first-child {
+    flex: 1 1 100%;
+  }
+  .pagehead .actions,
+  .teacher-tasks {
+    width: 100%;
+  }
+  .pagehead .actions .button,
+  .teacher-tasks .button {
+    flex: 1 1 110px;
+    gap: 6px;
+    padding-inline: 6px;
+  }
+  .panel {
+    margin-bottom: 16px;
+  }
+  .panel-head,
+  .panel-foot {
+    padding: 13px 14px;
+    gap: 10px;
+  }
+  .toolbar {
+    padding: 12px;
+    gap: 10px;
+  }
+  .toolbar .tabs,
+  .dialog-body .tabs {
+    width: 100%;
+  }
+  .tabs button {
+    flex: 1 1 auto;
+    padding-inline: 5px;
+  }
+  .tabs {
+    gap: 2px;
+  }
+  .searchbox {
+    min-width: 0;
+    max-width: none;
+    flex: 1 1 100%;
+  }
+  .due-actions,
+  .due-actions select {
+    width: 100%;
+  }
+  .due-actions label {
+    flex: 1 1 148px;
+  }
+  .due-actions select {
+    flex: 1;
+    max-width: none;
+    width: 0;
+  }
+  .due-actions .button {
+    flex: 1 0 auto;
+  }
+  .metric {
+    padding: 12px;
+  }
+  .metric-value {
+    font-size: clamp(18px, 14cqi, 23px);
+    margin-top: 9px;
+  }
+  .metric-top {
+    font-size: 12px;
+  }
+  .metric-icon {
+    height: 26px;
+    width: 26px;
+  }
+  .metric-icon .icon {
+    width: 16px;
+    height: 16px;
+  }
+  .metric-detail {
+    font-size: 11px;
+  }
+  .metrics {
+    gap: 9px;
+  }
+  .recent-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+    font-size: 13px;
+  }
+  .recent-row .person,
+  .recent-person {
+    grid-column: 1/-1;
+  }
+  .recent-row > strong {
+    padding-left: 44px;
+  }
+  .recent-row .button {
+    min-width: 90px;
+  }
+  .current-balances {
+    padding: 15px;
+  }
+  .report-title {
+    font-size: 17px;
+  }
+  #range-form .field {
+    flex: 1 1 138px;
+  }
+  #range-form .button {
+    flex-basis: 100%;
+  }
+  .activity-entry {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+    padding: 15px;
+  }
+  .activity-entry > div:first-child {
+    justify-content: space-between;
+  }
+  .activity-entry .button {
+    justify-self: stretch;
+  }
+  #activity .field {
+    max-width: none;
+  }
+  .dialog-head h2 {
+    font-size: 18px;
+  }
+  .dialog-head {
+    padding: 9px 10px 9px 16px;
+  }
+  .dialog-body {
+    padding: 15px;
+  }
+  .dialog-actions {
+    padding: 0 14px 16px;
+  }
+  .dialog-actions .button {
+    font-size: 13px;
+    flex: 1 1 105px;
+  }
+  .dialog-actions .button.primary {
+    flex-basis: 100%;
+  }
+  dialog {
+    width: 100%;
+    max-width: 100vw;
+    max-height: 96dvh;
+    margin: auto 0 0;
+    border: 0;
+    border-radius: 18px 18px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .summary-line {
+    padding: 12px;
+    gap: 10px;
+  }
+  .summary-line .person {
+    flex-basis: 100%;
+  }
+  .summary-line .person strong {
+    font-size: 15px;
+  }
+  .summary-line > div:last-child:not(.person) {
+    display: flex;
+    flex: 1 1 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .history-entry {
+    padding: 11px;
+  }
+  .history-row {
+    gap: 8px;
+  }
+  .history-row strong {
+    font-size: 13px;
+  }
+  .history-row .button.small {
+    padding-inline: 10px;
+  }
+  .period-list,
+  .allocation {
+    max-height: min(340px, 46dvh);
+  }
+  .rate-options,
+  .period-choice,
+  .advance {
+    padding: 10px;
+  }
+  .period-choice {
+    font-size: 13px;
+    gap: 8px;
+  }
+  .period-choice small {
+    margin-top: 2px;
+  }
+  .advance summary {
+    padding: 5px;
+  }
+  .payment-mode label {
+    min-height: 46px;
+    line-height: 1.3;
+  }
+  .tick {
+    min-height: 44px;
+  }
+  .button.danger {
+    overflow-wrap: normal;
+  }
+  .cycle-note {
+    padding: 16px;
+  }
+  .person strong {
+    font-size: 14px;
+  }
+  .toast {
+    right: 12px;
+    max-width: calc(100% - 24px);
+  }
+}
+@media (max-width: 400px) {
+  .metrics {
+    gap: 8px;
+  }
+  .metric {
+    padding: 10px;
+  }
+  .metric-icon {
+    display: none;
+  }
+  .metric-top {
+    font-size: 11px;
+  }
+  .metric-value {
+    letter-spacing: -0.6px;
+  }
+  .date-label {
+    font-size: 11px;
+  }
+  .date-label > .icon {
+    display: none;
+  }
+  .sidebar .nav button {
+    font-size: 12px;
+  }
+  .pagehead .button {
+    font-size: 13px;
+  }
+  .tabs button {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  .fee-summary .button.small {
+    padding-inline: 5px;
+  }
+  .activity-entry small,
+  .period-choice {
+    font-size: 12px;
+  }
+  .period-choice {
+    display: grid;
+    grid-template-columns: 19px minmax(0, 1fr);
+  }
+  .period-choice input {
+    grid-row: 1/3;
+  }
+  .period-choice b {
+    text-align: left;
+    max-width: 100%;
+  }
+  .recent-row > strong {
+    padding-left: 0;
+  }
+  .table-actions .button:first-child:nth-last-child(3) {
+    flex-basis: 100%;
+  }
+  .history-row .actions {
+    width: 100%;
+  }
+  .history-row .actions .button {
+    flex: 1;
+  }
+  .payment-mode input {
+    width: 16px;
+    height: 16px;
+  }
+  .dialog-body .tabs button {
+    white-space: normal;
+  }
+  .auth-intro {
+    padding: 20px;
+  }
+}
+@media (max-width: 350px) {
+  .workspace {
+    padding: 16px 9px;
+  }
+  .tabs button {
+    font-size: 12px;
+  }
+  .report-filters .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .date-label {
+    gap: 3px;
+  }
+  .topbar {
+    padding-right: 9px;
+  }
+  .history-row .status {
+    font-size: 11px;
+  }
+  .access-options > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-height: 520px) {
+  .auth-intro > div:not(.brand) {
+    display: none;
+  }
+  .auth-intro {
+    padding-block: 14px;
+  }
+  .dialog-head {
+    position: static;
+  }
+  dialog {
+    max-height: 100dvh;
+    scroll-padding: 10px;
+  }
+}
+@media (pointer: coarse) {
+  .button.small,
+  .tabs button,
+  .nav button,
+  .logout {
+    min-height: 44px;
+  }
+  input:not([type='checkbox'], [type='radio']),
+  select {
+    font-size: 16px;
+  }
+}

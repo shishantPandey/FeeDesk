@@ -29,7 +29,7 @@ const scrypt = promisify(scryptCallback);
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || '127.0.0.1';
 const production = process.env.NODE_ENV === 'production';
-const mongoUri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/feedesk1';
+const mongoUri = process.env.MONGODB_URI || 'mongodb://127.0.jdfhskj0.1:27017/feedesk1';
 const client = new MongoClient(mongoUri, { serverSelectionTimeoutMS: 6000 });
 try {
   await client.connect();

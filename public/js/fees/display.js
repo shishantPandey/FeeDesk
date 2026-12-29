@@ -43,7 +43,7 @@ export function periodCard(c) {
  <div class="actions">${
    c.balancePaise > 0
      ? (c.status === "Due"
-         ? button("Waive", "waive", { id: c.start, small: true })
+         ? button("Waive", "waive", { id: feeKey(c), small: true })
          : "") +
        button("Collect", "pay", { id: feeKey(c), small: true, primary: true })
      : ""

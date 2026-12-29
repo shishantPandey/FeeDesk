@@ -6,9 +6,10 @@ const change = 'submissionId rev ';
 const adjustment = change + 'paymentId amount method reason';
 const fields = {
   'post /setup': 'username password token',
-  'post /login': 'username password',
+  'post /login': 'username password studentLogin',
   'post /logout': '',
   'post /password': 'currentPassword password',
+  'post /student/password': 'currentPassword password',
   'put /settings': 'siteName subtitle displayName logo logoPixels',
   'post /teachers': teacher,
   'patch /teachers/:id': teacher,
@@ -16,7 +17,9 @@ const fields = {
   'post /batches': batch,
   'patch /batches/:id': batch,
   'delete /batches/:id': '',
-  'post /students': 'submissionId name phone guardian joiningDate batchId batchFeePaise customFee',
+  'post /students':
+    'submissionId name phone guardian joiningDate batchId batchFeePaise customFee password',
+  'patch /students/:id/login': 'action password revision',
   'patch /students/:id': change + 'name guardian phone customFee batch joiningDate',
   'post /students/:id/transfer': change + 'batchId batchFeePaise rate keepCustom',
   'post /students/:id/archive': change,

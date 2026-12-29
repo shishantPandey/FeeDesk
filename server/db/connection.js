@@ -20,6 +20,7 @@ export async function connectDatabase() {
   const admin = db.collection('admins'),
     sessions = db.collection('sessions'),
     students = db.collection('students'),
+    studentAccounts = db.collection('student_accounts'),
     teachers = db.collection('teachers'),
     batches = db.collection('batches');
   await Promise.all([
@@ -38,5 +39,12 @@ export async function connectDatabase() {
     students.createIndex({ admissionId: 1 }, { unique: true, sparse: true }),
     batches.createIndex({ nameLower: 1 }, { unique: true }),
   ]);
-  return { admin, sessions, students, teachers, batches };
+  return {
+    admin,
+    sessions,
+    students,
+    studentAccounts,
+    teachers,
+    batches,
+  };
 }

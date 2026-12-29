@@ -18,3 +18,9 @@ export function contact(body) {
   );
   return { name, phone };
 }
+export function validateStaffUsername(username) {
+  check(
+    !username.toLowerCase().startsWith('st-'),
+    'Usernames starting with ST- are reserved for students.'
+  );
+}

@@ -4,6 +4,7 @@ export const permissions = {
   edit: 'Edit students and monthly rates',
   transfer: 'Transfer students',
   archive: 'Archive students',
+  manageStudentLogin: 'Manage student login and passwords',
   fees: 'View individual fee history',
   payments: 'Collect fees',
   correct: 'Correct payments',
@@ -26,6 +27,9 @@ export const access = {
   'post /students': 'addStudent',
   'get /students/:id': 'students',
   'patch /students/:id': 'edit',
+  'get /students/:id/login': 'manageStudentLogin',
+'patch /students/:id/login': 'manageStudentLogin',
+  
   ...Object.fromEntries(
     ['payments', 'transfer', 'archive', 'correct', 'refund', 'waive'].map((k) => [
       'post /students/:id/' + k,
@@ -38,7 +42,16 @@ export function effectivePermissions(account) {
   const rights = new Set(account.permissions || []);
   if (['payments', 'correct', 'waive', 'refund', 'totals'].some((k) => rights.has(k)))
     rights.add('fees');
-  if (['edit', 'transfer', 'archive', 'fees'].some((k) => rights.has(k))) rights.add('students');
-
+ if (
+  [
+    'edit',
+    'transfer',
+    'archive',
+    'fees',
+    'manageStudentLogin'
+  ].some((k) => rights.has(k))
+) {
+  rights.add('students');
+}
   return rights;
 }

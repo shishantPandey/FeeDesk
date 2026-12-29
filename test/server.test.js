@@ -32,7 +32,7 @@ async function stop(child) {
 test(
   'standalone MongoDB storage, retry safety, concurrent payments and reports',
   { skip: !existsSync(mongo) && 'Set FEEDESK_TEST_MONGOD to the mongod executable', timeout: 45000 },
-  async () => {
+  async (t) => {
     const tmp = realpathSync(tmpdir()),
       dir = mkdtempSync(join(tmp, 'feedesk-integration-'));
     const mongoPort = await freePort();
@@ -401,6 +401,24 @@ test(
           (await call(teacherPath, 'PATCH', { ...teacher, password: '', permissions })).status,
           200,
         );
+      await grant(['students']);
+      cookie = teacherCookie;
+      assert.equal((await call(target + '?tab=overview')).body.due, undefined);
+      assert.equal((await call(target + '?tab=payments')).status, 403);
+      assert.equal(
+  (await call(target + '/login')).status,
+  403
+);
+
+assert.equal(
+  (
+    await call(target + '/login', 'PATCH', {
+      action: 'reset'
+    })
+  ).status,
+  403
+);
+      cookie = adminCookie;
       await grant(['payments']);
       cookie = teacherCookie;
       assert.ok((await call('/data')).body.students.length);
@@ -411,6 +429,29 @@ test(
       assert.ok((await call('/data')).body.metrics);
       const activity = '/reports/activity?from=' + day + '&to=' + day;
       assert.equal((await call(activity)).status, 403);
+   const loginInfo = await call(target + '/login');
+
+assert.equal(loginInfo.status, 200);
+
+assert.equal(
+  (
+    await call(target + '/login', 'PATCH', {
+      action: 'signout',
+      revision: loginInfo.body.revision
+    })
+  ).status,
+  200
+);
+      assert.equal(
+        (
+          await call('/students', 'POST', {
+            ...admission,
+            submissionId: randomUUID(),
+            password: 'teacher-choice',
+          })
+        ).status,
+        403,
+      );
       const ledger = '/students/' + more[0].id;
       async function record(kind, fields) {
         const result = await call(ledger + '/' + kind, 'POST', {
@@ -484,6 +525,79 @@ test(
       const preserved = (await call(activity + '&staff=' + created.body.id)).body;
       assert.equal(preserved.count, 3);
       assert.ok(preserved.rows.every((row) => row.actor.name === teacher.name));
+
+      await t.test('student profiles, permissions, password changes and revocation', async () => {
+        const staff = cookie;
+        const student = (await create({ ...admission, submissionId: randomUUID() })).body;
+        const url = '/students/' + student.id;
+        const account = url + '/login';
+        const profile = (await call(url + '?tab=overview')).body;
+        assert.equal(profile.due, 180050);
+        assert.equal(profile.paid, 0);
+        assert.equal(profile.payments, undefined);
+        assert.equal((await call(url + '?tab=fees')).body.cycles.length, 1);
+        assert.equal((await call(url + '?tab=activity')).body.events[0].kind, 'Joined');
+        const code = profile.studentCode;
+        assert.equal((await call('/teachers', 'POST', { ...teacher, username: code })).status, 400);
+        const login = (password = code) =>
+          call('/login', 'POST', { username: code.toLowerCase(), password, studentLogin: 'yes' });
+        const manage = async (action, password) => {
+          const { revision } = (await call(account)).body;
+          return call(account, 'PATCH', { revision, action, password });
+        };
+        assert.equal((await login()).body.role, 'student');
+        const first = cookie;
+        assert.equal((await call('/data')).status, 403);
+        assert.equal((await call(account)).status, 403);
+        assert.equal((await call('/student/profile')).body.joiningDate, day);
+        assert.equal((await login()).status, 200);
+        const secret = randomUUID();
+        assert.equal(
+          (await call('/student/password', 'POST', { currentPassword: code, password: secret })).status,
+          200,
+        );
+        const changed = cookie;
+        cookie = first;
+        assert.equal((await call('/auth')).body.authenticated, false);
+        assert.equal((await login()).status, 401);
+        cookie = staff;
+        const originalRevision = (await call(account)).body.revision;
+        assert.equal((await manage('signout')).status, 200);
+        assert.equal(
+          (await call(account, 'PATCH', { action: 'reset', revision: originalRevision })).status,
+          409,
+        );
+        cookie = changed;
+        assert.equal((await call('/auth')).body.authenticated, false);
+        assert.equal((await login(secret)).status, 200);
+        const active = cookie;
+        cookie = staff;
+        assert.equal((await manage('disable')).status, 200);
+        assert.equal((await manage('reset')).status, 200);
+        assert.equal((await call(account)).body.enabled, false);
+        assert.equal((await login()).status, 401);
+        cookie = staff;
+        assert.equal((await manage('enable')).status, 200);
+        cookie = active;
+        assert.equal((await call('/auth')).body.authenticated, false);
+        assert.equal((await login()).status, 200);
+        cookie = staff;
+        assert.equal((await manage('custom', secret)).status, 200);
+        assert.deepEqual((await call(url + '?tab=overview')).body, profile);
+        assert.equal((await login(secret)).status, 200);
+        const last = cookie;
+        cookie = staff;
+        assert.equal(
+          (await call(url + '/archive', 'POST', { rev: profile.rev, submissionId: randomUUID() }))
+            .status,
+          200,
+        );
+        assert.equal((await call(account)).status, 409);
+        cookie = last;
+        assert.equal((await call('/auth')).body.authenticated, false);
+        assert.equal((await login(secret)).status, 401);
+        cookie = staff;
+      });
     } finally {
       await stop(server);
       if (verified && proc.exitCode === null) {

@@ -22,7 +22,7 @@ function studentFeeRows(groups) {
       const action =
         total > 0 && can('payments')
           ? button('Collect', 'pay', { id: studentId, small: true, primary: true })
-          : button('History', 'student-detail', { id: studentId, small: true });
+          : button('History', 'payment-history', { id: studentId, small: true });
       return `<div class="fee-group">
       <div class="fee-summary">
         ${person(s, info, multiple ? null : first.rollNumber)}

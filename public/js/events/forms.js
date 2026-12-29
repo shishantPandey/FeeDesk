@@ -1,8 +1,9 @@
+import { loginRequest } from '../student-profile/manage-login.js';
 import { api } from '../core/api.js';
 import { $ } from '../core/dom.js';
 import { money } from '../core/format.js';
 import { isAdmin } from '../core/permissions.js';
-import { saved } from '../core/session.js';
+import { saved, start } from '../core/session.js';
 import { byId, state, student } from '../core/state.js';
 import { selectedPeriods } from '../fees/collection.js';
 import { sumBy } from '../fees/display.js';
@@ -15,6 +16,7 @@ function requestFor(form) {
   const raw = new FormData(form),
     data = Object.fromEntries(raw);
   const { type, id } = form.dataset;
+  if (type === 'student-login') return loginRequest(id, data);
   if (type === 'teacher' && isAdmin()) {
     data.permissions = raw.getAll('permissions');
     data.enabled = raw.has('enabled');
@@ -30,8 +32,9 @@ function requestFor(form) {
   data.submissionId = form.dataset.key;
   if (data.batchId) data.batchFeePaise = byId(state.data.batches, data.batchId)?.monthlyFeePaise;
   if (type === 'student') {
+    if (!id && data.password === '') delete data.password;
     if ($('#custom-toggle') && !$('#custom-toggle').checked) data.customFee = null;
-    if (id) data.rev = student(id).rev;
+    if (id) data.rev = (state.profile?._id === id ? state.profile : student(id)).rev;
     return [
       '/students' + (id ? '/' + id : ''),
       id ? 'PATCH' : 'POST',
@@ -78,9 +81,27 @@ export async function onSubmit(e) {
   error.hidden = true;
   try {
     if (form.id === 'password-form') {
-      await api('/password', 'POST', Object.fromEntries(new FormData(form)));
+      const data = Object.fromEntries(new FormData(form));
+
+      if (data.password !== data.confirmPassword) {
+        throw new Error('New passwords do not match.');
+      }
+
+      if (data.currentPassword === data.password) {
+        throw new Error('New password must be different from your current password.');
+      }
+
+      const endpoint = state.data.user.role === 'student' ? '/student/password' : '/password';
+
+      await api(endpoint, 'POST', {
+        currentPassword: data.currentPassword,
+        password: data.password,
+      });
+
       form.reset();
+
       notify('Password changed. Other sessions signed out.');
+
       return;
     }
     if (form.id === 'settings-form') {
@@ -90,13 +111,21 @@ export async function onSubmit(e) {
       return;
     }
     if (form.id === 'auth-form') {
-      await api(
+      const result = await api(
         form.dataset.setup === 'true' ? '/setup' : '/login',
         'POST',
         Object.fromEntries(new FormData(form)),
       );
+
+      if (result.role === 'student') {
+        await start();
+        return;
+      }
+
       state.page = 'dashboard';
+
       await saved('Signed in.');
+
       return;
     }
     const [path, method, data, message] = requestFor(form);

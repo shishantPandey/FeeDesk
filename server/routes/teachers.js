@@ -1,7 +1,12 @@
 import { credentials } from '../auth/passwords.js';
 import { permissions } from '../auth/permissions.js';
 import { lookup, objectId } from '../db/records.js';
-import { check, clean, contact } from '../validation/fields.js';
+import {
+  check,
+  clean,
+  contact,
+  validateStaffUsername
+} from '../validation/fields.js';
 import { randomBytes } from 'node:crypto';
 
 export function registerTeachers(route, { admin, teachers }) {
@@ -12,6 +17,7 @@ export function registerTeachers(route, { admin, teachers }) {
       /^[a-z0-9_.-]{3,40}$/.test(username),
       'Use 3–40 letters, digits, periods, underscores or hyphens for the username.',
     );
+    validateStaffUsername(username);
     check(
       !(await admin.findOne({ username })) &&
         !(await teachers.findOne({ username, ...(old._id ? { _id: { $ne: old._id } } : {}) })),

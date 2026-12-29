@@ -1,6 +1,6 @@
 # FeeDesk
 
-FeeDesk is a local, single-administrator fee manager for a coaching institute. Teachers can sign in with individual permissions. Students have no login. The app records money received and returned. No bank, card or UPI account is connected.
+FeeDesk is a local, single-administrator fee manager for a coaching institute. Teachers can sign in with individual permissions. Students can sign in to their own enrolment page and change their password. The app records money received and returned. No bank, card or UPI account is connected.
 
 **Working on the code?** The [feature guide](docs/CODE_MAP.md) links each screen to its files and walks through how a payment reaches MongoDB.
 
@@ -32,6 +32,16 @@ Each student document holds the period ledger, payment splits, corrections, refu
 - In **View details → Edit details**, change the custom fee or clear the checkbox to return to the batch rate. Price changes apply to future unbilled periods. Existing bills and previously booked advances keep their recorded prices. Use **Waive** to reduce a current balance.
 - In **View details → Transfer**, select the new batch and choose whether to keep an existing custom rate. The original joining day stays in effect. **Changes** lists transfers and waivers. Batches with current or previous enrolments are retained.
 - **Archive** stops future dues. Started periods remain payable. Previously collected advances remain in payment history and can be refunded. Unstarted archived periods add nothing to Total due.
+
+## Student profiles and login
+
+Select **Students → View details** for a bookmarkable profile. The browser Back button returns to the filtered list. Staff with fee access can open **Fees**, **Payments** and **Activity**. Total paid includes advances and deducts refunds. Activity includes transfers, payments, corrections, refunds, waivers and archiving.
+
+- **Sign in** by checking **Student login** and entering the student ID and password. The ID is case-insensitive. Passwords are case-sensitive. Students see their own class, batch, roll number, joining date and password form.
+- **New admissions** automatically receive a login. Only an administrator can specify a custom initial password. A blank password defaults to the student ID as printed. Students can keep this password, so anyone who knows the ID could sign in until it changes. Set private passwords before real exams.
+- **Manage access** under **View details → More → Manage login** as administrator. Sign out all devices, disable or enable login, set a custom password or explicitly reset it to the ID. Resetting a password leaves a disabled login disabled. Changing login access preserves fees and enrolment. Archiving blocks sign-in.
+- **Older students** can receive a login individually in Manage login. For bulk creation, verify the configured database before running `npm run create-student-accounts`. This creates missing accounts for active students using their student IDs as initial passwords and skips existing accounts. IDs shorter than the configured minimum require a custom password.
+- Student accounts use the same MongoDB _id as the student record. Include the `student_accounts` collection when backing up. The `ST-` prefix is reserved for student IDs.
 
 ## Roll numbers and batch filters
 
@@ -67,7 +77,7 @@ The server saves the signed-in account ID, username and display name with each n
 
 ## Teacher access
 
-Under Teachers, choose Add teacher or Edit access. Subject, phone number and email are optional. Existing records need a username and password before first login. Usernames are case-insensitive and unique across accounts. The default minimum is five characters for teachers and ten for administrators. Use longer, unique passwords. Everyone can change their own password in Settings using the current password.
+Under Teachers, choose Add teacher or Edit access. Subject, phone number and email are optional. Existing records need a username and password before first login. Usernames are case-insensitive and unique across accounts. The default minimum is five characters for teachers and ten for administrators. Use longer, unique passwords. Staff can change their own password in Settings. Students use the password form on their home page. The default student minimum is eight characters.
 
 New accounts start without permissions. Only the administrator can assign permissions, disable accounts, reset teacher passwords, edit teacher profiles or change branding. Delegated teacher creation gives the new account no permissions. Fee actions include individual student records and payment history. The totals permission also enables the full fee list and reports. Someone with access to individual histories can still calculate totals manually. Student admission and editing include custom monthly rates.
 

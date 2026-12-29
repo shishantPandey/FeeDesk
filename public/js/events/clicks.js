@@ -4,7 +4,9 @@ import { reloadView } from '../core/session.js';
 import { state } from '../core/state.js';
 import { adjustmentForm } from '../fees/adjustments.js';
 import { payForm, showMoreMonths } from '../fees/collection.js';
-import { studentDetail } from '../fees/details.js';
+import { profileActions } from '../pages/student-profile.js';
+import { manageLogin } from '../student-profile/manage-login.js';
+import { profilePath } from '../core/router.js';
 import { chooseStudent, studentChoices } from '../fees/student-picker.js';
 import { batchForm } from '../pages/batches.js';
 import { toggleMonths } from '../pages/fees.js';
@@ -14,14 +16,30 @@ import { loadActivity } from '../pages/staff-activity.js';
 import { studentForm, transferForm } from '../pages/students.js';
 import { teacherForm } from '../pages/teachers.js';
 import { closeModal, inlineError } from '../ui/dialogs.js';
-import { navigate, openBatchList, render, showMobileMenu, showPage } from '../ui/navigation.js';
+import {
+  followRoute,
+  navigate,
+  openBatchList,
+  render,
+  showMobileMenu,
+  showPage,
+} from '../ui/navigation.js';
 import { askForConfirmation, confirmChange } from './confirmations.js';
 
 export async function onClick(e) {
+  const link = e.target.closest('a[data-route]');
+  if (link) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (!state.saving) followRoute(link.hash);
+    return;
+  }
   const el = e.target.closest('[data-action]');
   if (!el || state.saving) return;
   ++state.detailToken;
   const { action, id } = el.dataset;
+  if (state.profile && ['transfer', 'archive-student', 'correct', 'refund'].includes(action))
+    state.detail = state.profile;
   try {
     switch (action) {
       case 'reset-settings':
@@ -87,13 +105,13 @@ export async function onClick(e) {
         break;
       case 'student-detail':
       case 'payment-history':
-        studentDetail(await loadDetail(id), action === 'student-detail' ? 'Periods' : 'Payments');
+        followRoute(profilePath(id, action === 'payment-history' ? 'payments' : 'overview'));
         break;
-      case 'history-tab':
-        studentDetail(state.detail, id);
+      case 'profile-more':
+        profileActions(state.profile);
         break;
-      case 'history-page':
-        studentDetail(state.detail, state.history, Number(id));
+      case 'manage-login':
+        await manageLogin(state.profile);
         break;
       case 'transfer':
         transferForm(state.detail);
@@ -107,7 +125,12 @@ export async function onClick(e) {
       case 'more-months':
         showMoreMonths(id);
         break;
-      case 'waive':
+      case 'waive': {
+        const [studentId, start] = id.split('|');
+        state.detail = state.profile?._id === studentId ? state.profile : await loadDetail(studentId);
+        adjustmentForm('waive', start);
+        break;
+      }
       case 'correct':
       case 'refund':
         adjustmentForm(action, id);

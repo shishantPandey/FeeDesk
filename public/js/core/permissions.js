@@ -5,6 +5,7 @@ export const can = (key) => isAdmin() || state.data?.user.permissions.includes(k
 export const actions = {
   'add-student': 'addStudent',
   'edit-student': 'edit',
+  'manage-login': 'manageStudentLogin',
   'archive-student': 'archive',
   transfer: 'transfer',
   'choose-student': 'payments',

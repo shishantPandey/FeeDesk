@@ -1,4 +1,5 @@
-import { body, root } from '../core/dom.js';
+import { body, root, toast } from '../core/dom.js';
+import { clearRoute } from '../core/router.js';
 import { state } from '../core/state.js';
 import { brand, setBranding } from '../ui/branding.js';
 import { icon } from '../ui/icons.js';
@@ -10,7 +11,10 @@ export function showAuth(setup) {
   ++state.pendingView;
   ++state.detailToken;
   clearTimeout(state.searchTimer);
+  toast.hidden = true;
+  if (state.data) clearRoute();
   state.data = null;
+  state.profile = state.profileRoute = null;
   state.roster = { overview: {}, student: {}, fee: {}, choose: {} };
   state.studentById = null;
   state.detail = null;
@@ -27,14 +31,24 @@ export function showAuth(setup) {
     '"><h2>' +
     (setup ? 'Set up your admin' : 'Welcome back') +
     '</h2><p>' +
-    (setup
-      ? 'Create the institute’s only administrator account.'
-      : 'Sign in to manage your institute.') +
+    (setup ? 'Create the institute’s only administrator account.' : 'Sign in to your account.') +
     '</p>' +
     (setup
       ? '<div class="field"><label for="token">Private setup code</label><input id="token" name="token" required autocomplete="off" placeholder="Code shown in the server terminal"><small>Available only on the server during first-time setup.</small></div>'
       : '') +
-    '<div class="field"><label for="username">Username</label><input id="username" name="username" required autocomplete="username" maxlength="40" placeholder="Enter username"></div><div class="field"><label for="password">Password</label><input id="password" type="password" name="password" required maxlength="128" ' +
+    (!setup
+      ? `<div class="field">
+       <label class="tick">
+         <input
+           type="checkbox"
+           name="studentLogin"
+           value="yes"
+         >
+         Student login
+       </label>
+     </div>`
+      : '') +
+    '<div class="field"><label for="username">Username or Student ID</label><input id="username" name="username" required autocomplete="username" maxlength="40" placeholder="Enter username or student ID"></div><div class="field"><label for="password">Password</label><input id="password" type="password" name="password" required maxlength="128" ' +
     (setup
       ? 'minlength="' + state.passwordPolicy.admin + '" autocomplete="new-password"'
       : 'autocomplete="current-password"') +
@@ -43,5 +57,9 @@ export function showAuth(setup) {
     '"></div><div class="error-box" id="auth-error" hidden></div><button class="button primary" type="submit">' +
     (setup ? 'Create admin account' : 'Sign in') +
     icon('arrow') +
-    '</button><p class="support">Administrators and teachers can sign in with their username.</p></form></div></div>';
+    '</button>' +
+    (setup
+      ? ''
+      : '<p class="support">Students should select Student login and enter their student ID.</p>') +
+    '</form></div></div>';
 }

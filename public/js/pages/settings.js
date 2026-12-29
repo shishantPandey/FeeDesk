@@ -1,3 +1,4 @@
+import { passwordForm } from '../ui/password-form.js';
 import { api } from '../core/api.js';
 import { $ } from '../core/dom.js';
 import { isAdmin } from '../core/permissions.js';
@@ -12,17 +13,18 @@ function settingsPreview(settings) {
 }
 
 export function settingsPage() {
-  const min = isAdmin() ? state.passwordPolicy.admin : state.passwordPolicy.teacher;
   return (
-    (isAdmin() ? brandingPage() : headline('Settings', 'Signed in as ' + state.data.user.username)) +
-    `<form class="panel password-panel" id="password-form"><div class="dialog-body"><h2>Change password</h2>
- ${field('currentPassword', 'Current password', '', 'type="password" required maxlength="128" autocomplete="current-password"')}
- ${field('password', 'New password', '', 'type="password" required minlength="' + min + '" maxlength="128" autocomplete="new-password"', 'At least ' + min + ' characters. Longer passwords are safer.')}
- <div class="error-box" id="password-error" role="alert" hidden></div></div>
- <div class="dialog-actions"><button class="button primary" type="submit">Change password</button></div></form>`
+    (
+      isAdmin()
+        ? brandingPage()
+        : headline(
+            'Settings',
+            'Signed in as ' + state.data.user.username
+          )
+    ) +
+    passwordForm()
   );
 }
-
 function brandingPage() {
   return (
     headline('Settings', 'Leave a field blank to use its default. Your login username stays the same.') +

@@ -1,6 +1,8 @@
 import { $, modal, root, toast } from '../core/dom.js';
 import { date, esc } from '../core/format.js';
 import { can, visiblePage } from '../core/permissions.js';
+import { pushRoute, readRoute } from '../core/router.js';
+import { loadProfile } from '../pages/student-profile.js';
 import { state } from '../core/state.js';
 import { batchesPage } from '../pages/batches.js';
 import { fees, loadFees } from '../pages/fees.js';
@@ -37,7 +39,8 @@ function navLinks(secondaryOnly = false) {
 const signOut = () => `<button class="logout" data-action="logout">${icon('logout')}Sign out</button>`;
 
 export function render() {
-  if (!state.data) return;
+  if (!state.data || state.data.user.role === 'student') return;
+  state.profile = null;
   if (!visiblePage(state.page)) state.page = 'dashboard';
   ++state.pendingView;
   clearTimeout(state.searchTimer);
@@ -54,7 +57,7 @@ export function render() {
     ' ' +
     icon('chevron') +
     ' <strong>' +
-    pages[state.page].label +
+    (state.profileRoute ? 'Student profile' : pages[state.page].label) +
     '</strong></div><div class="date-label">' +
     icon('calendar') +
     date(state.data.today) +
@@ -62,8 +65,9 @@ export function render() {
     icon('refresh') +
     '<span>Refresh</span></button>' +
     '</div></header><div class="workspace" id="workspace">' +
-    pages[state.page].view() +
+    (state.profileRoute ? '' : pages[state.page].view()) +
     '</div></main></div>';
+  if (state.profileRoute) return loadProfile();
   if (state.page === 'fees' || (state.page === 'dashboard' && can('totals'))) loadFees();
   if (state.page === 'reports') loadReport();
 }
@@ -81,11 +85,33 @@ export function showMobileMenu() {
   );
 }
 
+export function followRoute(hash) {
+  if (!state.data || state.data.user.role === 'student') return;
+  if (modal.open) closeModal();
+  ++state.detailToken;
+  toast.hidden = true;
+  const insideProfile = !!state.profileRoute;
+  if (hash) {
+    pushRoute(hash);
+  } else {
+    readRoute();
+    state.pageNo = history.state?.pageNo || 1;
+  }
+  const loaded = render();
+  if (loaded) {
+    const view = state.pendingView;
+    loaded.then(() => {
+      if (view !== state.pendingView) return;
+      if (hash && insideProfile) document.querySelector('.profile-tabs')?.scrollIntoView();
+      else window.scrollTo(0, hash ? 0 : history.state?.scroll || 0);
+    });
+  } else window.scrollTo(0, hash ? 0 : history.state?.scroll || 0);
+}
+
 export function navigate(action, id) {
   toast.hidden = true;
   if (modal.open) closeModal();
-  state.page = action === 'view-dues' ? 'fees' : id;
-  state.pageNo = 1;
+  pushRoute('#/' + (action === 'view-dues' ? 'fees' : id));
   if (state.page === 'fees') {
     state.filter = 'Due';
     state.roster.fee = action === 'view-dues' ? { ...state.roster.overview } : {};
@@ -98,8 +124,7 @@ export function navigate(action, id) {
 export function openBatchList(action, id) {
   const fees = action === 'batch-fees';
   state.roster[fees ? 'fee' : 'student'] = { batchId: id };
-  state.page = fees ? 'fees' : 'students';
-  state.pageNo = 1;
+  pushRoute(fees ? '#/fees' : '#/students');
   if (fees) {
     state.filter = 'All';
     state.search = '';

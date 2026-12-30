@@ -11,7 +11,7 @@ function batchFields(body) {
   return { name, nameLower: name.toLowerCase(), batchClass, monthlyFeePaise };
 }
 
-export function registerBatches(route, { batches, students }, { snapshot }) {
+export function registerBatches(route, { batches, students, questions, papers }, { snapshot }) {
   route('get', '/batches', async (req, res, day) =>
     res.json({ batches: (await snapshot(day)).data.batches }),
   );
@@ -29,6 +29,14 @@ export function registerBatches(route, { batches, students }, { snapshot }) {
   route('patch', '/batches/:id', async (req, res, day) => {
     const batch = await lookup(batches, req.params.id),
       fields = batchFields(req.body);
+    if (batch.batchClass !== fields.batchClass) {
+      check(
+        !(await papers.findOne({ batchIds: String(batch._id) }, { projection: { _id: 1 } })) &&
+          !(await questions.findOne({ batchId: String(batch._id) }, { projection: { _id: 1 } })),
+        'This batch is linked to examinations. Keep its class unchanged.',
+        409,
+      );
+    }
     if (batch.monthlyFeePaise !== fields.monthlyFeePaise) {
       fields.feeHistory = batch.feeHistory?.length
         ? batch.feeHistory
@@ -46,6 +54,12 @@ export function registerBatches(route, { batches, students }, { snapshot }) {
       { projection: { _id: 1 } },
     );
     check(!used, 'This batch has current or historical enrolments and must be kept.', 409);
+    check(
+      !(await papers.findOne({ batchIds: String(batchId) }, { projection: { _id: 1 } })) &&
+        !(await questions.findOne({ batchId: String(batchId) }, { projection: { _id: 1 } })),
+      'This batch is linked to examinations and must be kept.',
+      409,
+    );
     const result = await batches.deleteOne({ _id: batchId });
     check(result.deletedCount, 'Batch not found.', 404);
     res.json({ ok: true });

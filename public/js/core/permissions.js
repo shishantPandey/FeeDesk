@@ -23,4 +23,4 @@ export const actions = {
 };
 export const visiblePage = (key) =>
   ['dashboard', 'settings'].includes(key) ||
-  can({ fees: 'totals', reports: 'totals', teachers: 'addTeacher' }[key] || key);
+  can({ exams:'viewExams', fees: 'totals', reports: 'totals', teachers: 'addTeacher' }[key] || key);

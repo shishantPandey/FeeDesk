@@ -4,7 +4,8 @@ import { state } from '../core/state.js';
 import { identity, infoPanel } from '../student-profile/overview.js';
 import { brand } from '../ui/branding.js';
 import { button } from '../ui/components.js';
-import { icon } from '../ui/icons.js';
+import { historyPanel } from '../results/history.js';
+import { myTests } from '../papers/my-tests.js';
 import { passwordForm } from '../ui/password-form.js';
 
 export function studentDashboard() {
@@ -26,11 +27,12 @@ export function studentDashboard() {
             ['Batch', info.batch],
             ['Roll number', user.rollNumber],
           ])}
-          <section class="panel portal-tests">
-            ${icon('file')}<div><h2>My tests</h2><p>No tests are available yet.</p></div>
-          </section>
+          <section class="panel my-tests"></section>
         </div>
         ${passwordForm()}
       </div>
+      <section class="panel results" data-result-history></section>
     </main>`;
+  historyPanel(root.querySelector('[data-result-history]'));
+  myTests(root.querySelector('.my-tests'));
 }

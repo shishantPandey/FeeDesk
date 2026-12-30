@@ -1,4 +1,6 @@
+import { examPermissions, paperPermissions } from '../exams/config.js';
 export const permissions = {
+  ...examPermissions,
   students: 'View students',
   addStudent: 'Add students and set admission fees',
   edit: 'Edit students and monthly rates',
@@ -28,8 +30,8 @@ export const access = {
   'get /students/:id': 'students',
   'patch /students/:id': 'edit',
   'get /students/:id/login': 'manageStudentLogin',
-'patch /students/:id/login': 'manageStudentLogin',
-  
+  'patch /students/:id/login': 'manageStudentLogin',
+
   ...Object.fromEntries(
     ['payments', 'transfer', 'archive', 'correct', 'refund', 'waive'].map((k) => [
       'post /students/:id/' + k,
@@ -42,16 +44,23 @@ export function effectivePermissions(account) {
   const rights = new Set(account.permissions || []);
   if (['payments', 'correct', 'waive', 'refund', 'totals'].some((k) => rights.has(k)))
     rights.add('fees');
- if (
-  [
-    'edit',
-    'transfer',
-    'archive',
-    'fees',
-    'manageStudentLogin'
-  ].some((k) => rights.has(k))
-) {
-  rights.add('students');
-}
+  if (['edit', 'transfer', 'archive', 'fees', 'manageStudentLogin'].some((k) => rights.has(k))) {
+    rights.add('students');
+  }
+  if (
+    Object.keys(examPermissions).some(
+      (k) =>
+        rights.has(k) &&
+        !Object.hasOwn(paperPermissions, k) &&
+        !['viewExams', 'manageSubjects'].includes(k),
+    )
+  )
+    rights.add('viewQuestions');
+  if (rights.has('recoverAttempt')) rights.add('monitorPaper');
+  if (rights.has('regradePaper')) rights.add('viewResults');
+  if (rights.has('publishResults')) rights.add('viewResults');
+  if (rights.has('buildPaper')) rights.add('viewQuestions');
+  if (Object.keys(paperPermissions).some((k) => rights.has(k))) rights.add('viewExams');
+  if (rights.has('viewQuestions') || rights.has('manageSubjects')) rights.add('viewExams');
   return rights;
 }

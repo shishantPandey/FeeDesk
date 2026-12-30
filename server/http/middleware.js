@@ -71,5 +71,8 @@ export function installMiddleware(app, { sessionFor }) {
     },
     express.json({ limit: '200kb', inflate: false }),
   );
-  app.use('/api', express.json({ limit: '64kb', inflate: false }));
+  const readJson = express.json({ limit: '64kb', inflate: false });
+  app.use('/api', (req, res, next) =>
+    req.path.startsWith('/exams/') ? next() : readJson(req, res, next),
+  );
 }

@@ -1,0 +1,232 @@
+.exam,
+.exam [data-work] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 80px;
+}
+.exam .exam-row,
+.exam-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.exam [data-work],
+.exam .profile-metrics {
+  margin-top: 18px;
+}
+.exam .profile-metrics .panel {
+  margin-bottom: 0;
+}
+.exam-box {
+  padding: clamp(14px, 2vw, 24px);
+  margin-top: 16px;
+}
+.exam h1,
+.exam h2,
+.exam h3 {
+  margin: 0;
+}
+.exam h1 {
+  font-size: 25px;
+}
+.exam h2 {
+  font-size: 18px;
+}
+.exam p,
+.exam small,
+.exam-event {
+  color: var(--muted);
+}
+.exam .field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  font-weight: 600;
+  font-size: 13px;
+}
+.exam .field input,
+.exam .field select,
+.exam .field textarea {
+  width: 100%;
+  min-width: 0;
+  font-weight: 400;
+  color: var(--ink);
+  background: white;
+}
+.exam .field textarea {
+  resize: vertical;
+}
+.exam-grid,
+.exam-filters {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  margin: 14px 0;
+}
+.exam-filters {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  margin-top: 0;
+}
+.exam-filters .field:first-child {
+  grid-column: span 2;
+}
+.exam-card,
+.exam-chapter,
+.exam-subject,
+.exam-event {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+}
+.exam-card .actions,
+.exam-box > h3,
+.exam-box > form,
+.exam-box > .field,
+.exam-box > .actions {
+  margin-top: 14px;
+}
+.exam-card .exam-text {
+  max-height: 9rem;
+  overflow: auto;
+}
+.exam-text {
+  white-space: pre-wrap;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  overflow-x: auto;
+  font-size: 15px;
+  padding: 10px 0;
+}
+.exam-text math {
+  font-size: 1.2em;
+}
+.exam-text img {
+  display: block;
+  max-width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+  margin-top: 12px;
+}
+.exam-compose {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.exam-compose aside {
+  position: sticky;
+  top: 16px;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+}
+.exam-compose > * {
+  min-width: 0;
+}
+.exam-tools {
+  justify-content: start;
+  gap: 5px;
+  margin: 14px 0;
+}
+.exam-part {
+  background: var(--bg);
+  padding: 12px;
+  border-radius: 10px;
+  margin: 12px 0;
+}
+.exam-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+  min-width: 0;
+}
+.exam-upload input {
+  min-width: 0;
+  max-width: 100%;
+}
+.exam-preview {
+  padding: 14px 0;
+}
+.exam-choice {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  border-top: 1px solid var(--line);
+}
+.exam-choice b {
+  color: var(--green);
+}
+.exam-key {
+  background: var(--mint);
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 12px;
+}
+.exam-access small {
+  display: block;
+  margin: 10px 0;
+}
+.exam-access h3 {
+  margin-top: 14px;
+}
+.exam .error-box {
+  margin-top: 10px;
+}
+@media (max-width: 1050px) {
+  .exam-compose {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .exam-compose aside {
+    position: static;
+    max-height: none;
+    margin-top: 0;
+  }
+}
+@media (max-width: 680px) {
+  .exam .button {
+    white-space: normal;
+    min-height: 42px;
+    padding: 8px 11px;
+  }
+  .exam .actions {
+    gap: 6px;
+  }
+  .exam .actions > .button {
+    flex: 1 1 auto;
+  }
+  .exam-filters,
+  .exam-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .exam .field select,
+  .exam .field input,
+  .exam .field textarea {
+    font-size: 16px;
+  }
+  .exam .exam-row > .actions {
+    width: 100%;
+  }
+  .exam-tools .button {
+    font-size: 12px;
+    padding: 7px;
+  }
+}
+@media (max-width: 390px) {
+  .exam-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .exam .profile-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,6 +1,7 @@
 import { check } from './fields.js';
 
-const teacher = 'name username password subject phone email permissions enabled';
+const teacher =
+  'name username password subject phone email permissions enabled examSubjects examBatches';
 const batch = 'name batchClass monthlyFee';
 const change = 'submissionId rev ';
 const adjustment = change + 'paymentId amount method reason';
@@ -30,7 +31,7 @@ const fields = {
 };
 
 function validValue(key, value) {
-  if (key === 'permissions' || key === 'starts')
+  if (['permissions', 'starts', 'examSubjects', 'examBatches'].includes(key))
     return Array.isArray(value) && value.every((x) => typeof x === 'string');
   if (key === 'enabled' || key === 'keepCustom') return typeof value === 'boolean';
   if (['rev', 'batchFeePaise', 'ratePaise', 'totalPaise'].includes(key))

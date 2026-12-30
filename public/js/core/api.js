@@ -3,9 +3,10 @@ import { setBranding } from '../ui/branding.js';
 import { closeModal } from '../ui/dialogs.js';
 import { byId, state } from './state.js';
 
-export async function api(path, method = 'GET', payload) {
+export async function api(path, method = 'GET', payload, signal) {
   const response = await fetch('/api' + path, {
     method,
+    signal,
     headers: { 'Content-Type': 'application/json', 'X-FeeDesk': '1' },
     body: payload === undefined ? undefined : JSON.stringify(payload),
   });

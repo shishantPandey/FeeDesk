@@ -50,7 +50,7 @@ export function createSchoolData({ students, teachers, batches }, { initializeRo
               projection: {
                 name: 1,
                 username: 1,
-                permissions: 1,
+                permissions: 1, examSubjects:1, examBatches:1,
                 enabled: 1,
                 subject: 1,
                 email: 1,

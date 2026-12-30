@@ -1,7 +1,7 @@
 import { state } from './state.js';
 import { can, visiblePage } from './permissions.js';
 
-const pages = ['dashboard', 'fees', 'students', 'batches', 'teachers', 'reports', 'settings'];
+const pages = ['dashboard', 'fees', 'students', 'batches', 'teachers', 'exams', 'reports', 'settings'];
 
 export function profilePath(id, tab = 'overview', page = 1) {
   return '#/students/' + id + (tab === 'overview' ? '' : '/' + tab) + (page > 1 ? '/' + page : '');

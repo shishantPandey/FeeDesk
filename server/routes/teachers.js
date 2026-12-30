@@ -1,15 +1,10 @@
 import { credentials } from '../auth/passwords.js';
 import { permissions } from '../auth/permissions.js';
 import { lookup, objectId } from '../db/records.js';
-import {
-  check,
-  clean,
-  contact,
-  validateStaffUsername
-} from '../validation/fields.js';
+import { check, clean, contact, validateStaffUsername } from '../validation/fields.js';
 import { randomBytes } from 'node:crypto';
 
-export function registerTeachers(route, { admin, teachers }) {
+export function registerTeachers(route, { admin, teachers, subjects, batches }) {
   async function teacherFields(req, old = {}) {
     const body = req.body;
     const username = typeof body.username === 'string' ? body.username.trim().toLowerCase() : '';
@@ -35,6 +30,17 @@ export function registerTeachers(route, { admin, teachers }) {
       'Only admins can set access.',
       403,
     );
+    async function scope(key, collection) {
+      if (body[key] === undefined) return old[key] || [];
+      check(req.auth.isAdmin, 'Only admins can assign examination scope.', 403);
+      const ids = [...new Set(body[key])];
+      if (ids.includes('*')) return ['*'];
+      check(
+        (await collection.countDocuments({ _id: { $in: ids.map(objectId) } })) === ids.length,
+        'Invalid examination scope.',
+      );
+      return ids;
+    }
     const enabled = body.enabled ?? old.enabled ?? true;
     check(typeof enabled === 'boolean', 'Invalid access setting.');
     const changes =
@@ -51,6 +57,8 @@ export function registerTeachers(route, { admin, teachers }) {
     );
     return {
       username,
+      examSubjects: await scope('examSubjects', subjects),
+      examBatches: await scope('examBatches', batches),
       enabled,
       permissions: [...new Set(rights)],
       ...changes,

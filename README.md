@@ -4,6 +4,50 @@ FeeDesk is a local, single-administrator fee manager for a coaching institute. T
 
 **Working on the code?** The [feature guide](docs/CODE_MAP.md) links each screen to its files and walks through how a payment reaches MongoDB.
 
+## Examination setup and question bank
+
+1. Sign in as administrator. Open **Examinations → Syllabus**, add a class subject and create a chapter. Topics are optional.
+2. In **Teachers → Edit access**, select examination permissions, subjects and batches. Teachers start with no access. Selecting **All** includes future entries. Only staff with all-batch access can use shared questions. Give authors create and edit-own permissions. Reviewers need approval and answer-key permissions.
+3. Open **Examinations → Add question**. Choose a single-answer MCQ or integer question. Wrap formulas in dollar signs. You can attach PNG, JPEG or WebP diagrams up to 500 KiB each and 2 MiB total per upload.
+4. Save a draft or submit for review. A reviewer can approve it or request changes with a note. Only the administrator can approve their own work. Edits create new drafts and preserve older versions. Duplicate a question to change its subject or batch.
+
+## Running a test
+
+1. Go to **Examinations → Exam papers → Create paper**. Select the batches. For multiple batches use shared questions. Teachers need every assigned subject and batch, including **All batches** for shared questions.
+2. Create sections manually or choose the six editable JEE practice sections. Pick approved questions, set the correct marks and wrong-answer penalty per section and save the draft. Section marks override question defaults. For the full practice preset, assign class subjects to Mathematics, Physics and Chemistry. Each group gets 20 MCQs and 5 integers (75 questions, 180 minutes). The short preset uses 4 MCQs and 1 integer per group (15 questions, 36 minutes). Both start with +4 and −1 marking. Use **Fill preset gaps** to sample approved questions without duplicates. Shortages are shown per section. Fill the remaining places or convert to custom sections before saving.
+3. Preview the draft. Set **Opens at** and **Last start** in the displayed local timezone. The entire last-start minute is included. For **Start now**, the last start defaults to one test duration after opening if you leave it blank. Starting a scheduled paper early preserves its selected cutoff. The paper keeps approved versions when scheduled. Return a future exam to draft to edit it. Cancellation ends student access and preserves attempts.
+4. Students sign in, open **My tests**, refresh at the start time and expand **Instructions**. Each new test gives each student the full duration from first entry. A one-hour test with an 8 AM to 11 AM entry window ends at 9 AM for an 8 AM entrant and noon for an 11 AM entrant. Students may resume after entry closes until their personal deadline. Existing fixed sittings keep their original deadlines. Students need a browser supporting fullscreen when the requirement is enabled. Use HTTPS or localhost.
+5. Open **Monitor** for attendance, last sync, current position, answer counts and the latest 50 events per attempt. Live and scheduled exams refresh every 15 seconds while the monitor is visible. Filters cover batch, name, roll, student ID, connectivity and flags. A tab change can trigger more than one event. Treat these as review signals. A browser cannot detect every form of assistance.
+
+In the test room, filter the question palette to find marked, unanswered or unvisited questions. The submit dialog lets you return to a section. Question times estimate time spent with the question visible. These estimates are informational only. The server controls the deadline.
+
+Each student has one attempt. Reopen it in the same tab to resume. After switching devices, allow 45 seconds for the old connection to expire. Staff with the connection recovery permission can release a connection immediately from the monitor. Check the student identity first. This invalidates the previous connection. The student can reopen the test at the last saved position without restarting the timer. Answers auto-save, including answers marked for review. An interrupted connection retries while the tab stays open. At the deadline the server treats the last saved answers as final. Changes that never reached the server are lost. A cancelled test or a change of batch can end access.
+
+### Connection interruptions
+
+New windows check in every 10 seconds when idle. Detected connection failures cover the questions and block editing. The server counts time lost beyond 15 seconds since the last check-in, for up to two interruptions totaling at most 10% of the test duration or 120 seconds, whichever is shorter. The clock continues after the allowance runs out. Keep the exam tab open and focused. Losing focus, leaving fullscreen and switching tabs do not qualify. Check individual deadlines and credited interruptions in **Monitor**. A browser cannot prove why a connection failed.
+
+Results remain private until new entry is closed and all attempts have finished, including any eligible pause time. No background timer service is required.
+
+## Results, analysis and review
+
+1. After the deadline open **Examinations → Results** and select a closed paper. The first request automatically grades attempts and stores scores. This avoids a background scoring job. Cancelled papers are excluded.
+2. Use the batch filter to compare groups. Search by name, ID or roll number to find a student in the ranking. Expand the subject, section, chapter and question reports for response counts. Staff with student access can open the student's profile to see previously calculated results.
+3. The default is **Private**. Choose **Publish scores only** for personal scores and comparisons. **Publish scores and solutions** also reveals questions, keys, explanations and diagrams in each student's original order. All participating batches share one release setting. **Hide results** stops future access. Material already viewed or copied cannot be recalled.
+4. Students can open **My results** or **My tests → View result**. The progress chart compares percentages across the latest six published tests. The mean gives every test equal weight. Students retain their own published history after a batch transfer.
+
+### Correcting an answer key
+
+Open a closed paper under **Results**. If results are published, hide them first. In **Answer key and regrading**, choose the paper-order question, enter a corrected answer and optionally replace the explanation. Confirm to recalculate scores, ranks and averages across all participating batches. Check the new results before publishing again. Only the current paper changes. The original question bank entry is preserved. Restoring the original answer also restores its explanation and diagram. Changing the key hides the original solution and solution image for that question.
+
+### Results permissions
+
+Corrections require both **Correct private exam keys and regrade** and answer-key access. The separate recovery permission includes monitoring and does not allow changing marks.
+
+Teachers need **View exam scores, ranks and analysis** with the paper's subject and batch access. **Publish or hide scores** includes viewing results. Releasing solutions additionally requires **View other authors’ keys and solutions**. Review the questions before releasing answers if you plan to reuse them in another test.
+
+Section marking applies to the pinned version. Blank answers earn zero. Answered questions marked for review count normally. Wrong answers deduct the section penalty. Accuracy is the percentage correct among answered questions. Manual submissions and attempts automatically closed at the deadline count toward averages and ranks. Students who never entered are excluded. Equal scores share ranks (1, 2, 2, 4). The percentile is the percentage of participants at or below the score in that paper. No cross-session normalization is applied.
+
 ## Start on Windows
 
 1. Install a current release of Node.js 22 or later that supports `--env-file-if-exists`. Install MongoDB Community Server and start the MongoDB service. Compass is optional.
@@ -93,7 +137,7 @@ The default host is loopback only. Keep MongoDB private. For an HTTPS deployment
 - Install a supported Node.js release and run `npm ci --omit=dev` on the target system. Include optional dependencies for the platform-specific Sharp image encoder. Use `npm start` with a single running app instance.
 - Configure HTTPS, `NODE_ENV=production`, the private MongoDB credentials and a separate production database. Set `MIN_PASSWORD_LENGTH=15` for password-only sign-in. This increases the minimum for new and changed passwords, including resets. Rotate existing short passwords before going live. The setting does not retroactively replace passwords.
 - Keep the setup token private and remove it from the host after the administrator is created. Keep secrets, database dumps and backups outside the repository and the public directory.
-- Allow a 200 KiB JSON request for the authenticated settings route. Other JSON routes allow 64 KiB. Keep the site and API on the same origin. Configure static asset compression at the host if available. Avoid caching API responses.
+- Allow a 200 KiB JSON request for the authenticated settings route. Authenticated question creation and revision requests allow 3 MiB for diagrams. Other JSON routes allow 64 KiB. Keep the site and API on the same origin. Configure static asset compression at the host if available. Avoid caching API responses.
 - Use `GET /healthz` for process liveness. It does not test the database. Enable encrypted backups at the database host and verify that a restore works.
 - Before release, run `npm audit --omit=dev` and `npm test`. Review tracked files for private values before pushing.
 

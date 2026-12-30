@@ -548,6 +548,7 @@ assert.equal(
         assert.equal((await login()).body.role, 'student');
         const first = cookie;
         assert.equal((await call('/data')).status, 403);
+        assert.equal((await call('/exams/questions')).status, 403);
         assert.equal((await call(account)).status, 403);
         assert.equal((await call('/student/profile')).body.joiningDate, day);
         assert.equal((await login()).status, 200);
@@ -597,6 +598,28 @@ assert.equal(
         assert.equal((await call('/auth')).body.authenticated, false);
         assert.equal((await login(secret)).status, 401);
         cookie = staff;
+      });
+      let fixtures;
+      await t.test('question bank scopes, answer privacy, review and version history', async () => {
+        const staff = cookie;
+        const { exerciseBank } = await import('./helpers/question-bank.js');
+        fixtures = await exerciseBank(call, () => { cookie = staff; });
+      });
+      let paperFixtures;
+      await t.test('exam schedules, teacher scope, live attempts, deadlines and cancellation', async () => {
+        const staff = cookie;
+        const { exercisePapers } = await import('./helpers/papers.js');
+        paperFixtures=await exercisePapers(fixtures, db, day, () => { cookie = staff; });
+      });
+      await t.test('scoring, analytics, controlled release and private result history', async () => {
+        const staff = cookie;
+        const { exerciseResults } = await import('./helpers/results.js');
+        await exerciseResults(paperFixtures, db, () => { cookie = staff; });
+      });
+      await t.test('individual deadlines, entry cutoffs, network credit and release gating', async () => {
+        const staff = cookie;
+        const { exerciseTiming } = await import('./helpers/timing.js');
+        await exerciseTiming(paperFixtures, db, () => { cookie = staff; });
       });
     } finally {
       await stop(server);

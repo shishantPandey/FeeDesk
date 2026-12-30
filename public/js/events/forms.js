@@ -19,6 +19,7 @@ function requestFor(form) {
   if (type === 'student-login') return loginRequest(id, data);
   if (type === 'teacher' && isAdmin()) {
     data.permissions = raw.getAll('permissions');
+    data.examSubjects=raw.getAll('examSubjects');data.examBatches=raw.getAll('examBatches');
     data.enabled = raw.has('enabled');
   }
   if (type === 'batch' || type === 'teacher')

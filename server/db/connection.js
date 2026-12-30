@@ -1,3 +1,4 @@
+import { examCollections } from '../exams/storage.js';
 import { databaseName, mongoUri } from '../config.js';
 import { MongoClient } from 'mongodb';
 
@@ -40,6 +41,7 @@ export async function connectDatabase() {
     batches.createIndex({ nameLower: 1 }, { unique: true }),
   ]);
   return {
+    ...await examCollections(db),
     admin,
     sessions,
     students,

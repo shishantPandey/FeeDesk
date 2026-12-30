@@ -21,6 +21,7 @@ const pages = {
   students: { label: 'Students', icon: 'students', view: studentsPage },
   batches: { label: 'Batches', icon: 'batches', view: batchesPage },
   teachers: { label: 'Teachers', icon: 'teacher', view: teachersPage },
+  exams:{label:'Examinations',icon:'file',view:()=>'<div id="exam-root" class="exam">Loading examinations…</div>'},
   reports: { label: 'Reports', icon: 'reports', view: reportsPage },
   settings: { label: 'Settings', icon: 'settings', view: settingsPage },
 };
@@ -68,6 +69,11 @@ export function render() {
     (state.profileRoute ? '' : pages[state.page].view()) +
     '</div></main></div>';
   if (state.profileRoute) return loadProfile();
+  if(state.page==='exams'){
+    const host=$('#exam-root');
+    import('../question-bank/dashboard.js').then(m=>host.isConnected && m.mount(host)).catch(e=>{host.textContent=e.message});
+    return;
+  }
   if (state.page === 'fees' || (state.page === 'dashboard' && can('totals'))) loadFees();
   if (state.page === 'reports') loadReport();
 }

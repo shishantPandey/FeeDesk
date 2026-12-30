@@ -1,3 +1,4 @@
+import { examAccess, bindExamAccess } from '../question-bank/access.js';
 import { countText, esc } from '../core/format.js';
 import { isAdmin } from '../core/permissions.js';
 import { byId, state } from '../core/state.js';
@@ -104,11 +105,12 @@ export function teacherForm(id) {
         ? `<div class="full access-options"><label><input type="checkbox" name="enabled" ${t?.enabled === false ? '' : 'checked'}> Allow sign-in</label>
       <h3>Teacher permissions</h3><small>Fee actions include student and payment history. Totals include reports and fee history. Student changes include viewing students.</small>
       <div>${Object.entries(state.data.permissions)
+        .filter(([key]) => !Object.hasOwn(state.data.examPermissions, key))
         .map(
           ([key, label]) =>
             `<label><input type="checkbox" name="permissions" value="${key}" ${t?.permissions?.includes(key) ? 'checked' : ''}> ${esc(label)}</label>`,
         )
-        .join('')}</div></div>`
+        .join('')}</div></div>` + examAccess(t)
         : '') +
       field('subject', 'Subject (optional)', t?.subject || '', 'maxlength="80"') +
       field('phone', 'Phone number (optional)', t?.phone || '', 'type="tel" maxlength="30"') +
@@ -116,4 +118,5 @@ export function teacherForm(id) {
     t ? 'Save changes' : 'Add teacher',
     t ? button('Remove', 'remove-teacher', { id, extra: 'danger' }) : '',
   );
+  if (isAdmin()) bindExamAccess();
 }

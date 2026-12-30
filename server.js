@@ -18,6 +18,12 @@ import { createRollNumbers } from './server/services/roll-numbers.js';
 import { createSchoolData } from './server/services/school-data.js';
 import { initializeInstitute } from './server/services/setup.js';
 import { createStudentAction } from './server/services/student-actions.js';
+import { examRoute } from './server/http/exam-route.js';
+import { registerSelection } from './server/exams/selection.js';
+import { registerPapers } from './server/routes/papers.js';
+import { registerResults } from './server/routes/results.js';
+import { registerAttempts } from './server/routes/attempts.js';
+import { registerBank } from './server/routes/question-bank.js';
 import express from 'express';
 
 const db = await connectDatabase();
@@ -31,6 +37,12 @@ installMiddleware(app, sessions);
 const route = createProtectedRoute(app, sessions, data);
 const studentAction = createStudentAction(route, db, rolls);
 
+const exams = examRoute(app, sessions);
+registerBank(exams, db);
+registerPapers(exams, db);
+registerSelection(exams, db);
+registerAttempts(exams, db);
+registerResults(exams, db);
 registerAuth(app, route, db, sessions, branding, setupToken);
 registerOverview(route, db, data, branding);
 registerSettings(route, db, branding);
